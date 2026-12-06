@@ -13,6 +13,7 @@ Every result lands in exactly one bucket:
   fp            matches a reviewed false alarm, or any alert in a clean repo
   unreviewed    in scope, mapped, but no human has judged it yet
   unmapped      the rule has no class in rulemap.yaml (a mapping gap, shown so it gets fixed)
+  unlocated     the result has no file location, so it cannot be compared with labels
   hygiene       the rule is mapped to the class "hygiene": a best-practice check (logging,
                 replication, lifecycle) rather than a security exposure, so it is neither
                 rewarded nor punished
@@ -106,8 +107,10 @@ def _has_scheme(uri: str) -> bool:
 def _relative(uri: str, repo_root: str | None) -> str:
     path = unquote(urlparse(uri).path) if _has_scheme(uri) else unquote(uri)
     path = path.replace("\\", "/")
+    if re.match(r"^/[A-Za-z]:/", path):
+        path = path[1:]  # file:///C:/x parses to /C:/x
     if repo_root:
-        root = repo_root.rstrip("/") + "/"
+        root = repo_root.replace("\\", "/").rstrip("/") + "/"
         if path.startswith(root):
             path = path[len(root):]
     while path.startswith("./"):
@@ -141,6 +144,12 @@ def read_sarif(path: Path, repo_root: str | None = None) -> list[Result]:
         artifacts = run.get("artifacts", [])
         bases = run.get("originalUriBaseIds", {}) or {}
         for res in run.get("results", []):
+            if res.get("kind", "fail") in ("pass", "notApplicable"):
+                continue  # not a problem report (SARIF 3.27.9)
+            rule = str(res.get("ruleId") or res.get("rule", {}).get("id") or "")
+            if not res.get("locations"):
+                out.append(Result(tool, rule, "", 0))
+                continue
             for loc in res.get("locations", [])[:1]:
                 phys = loc.get("physicalLocation", {})
                 art = phys.get("artifactLocation", {})
@@ -150,10 +159,11 @@ def read_sarif(path: Path, repo_root: str | None = None) -> list[Result]:
                     art = {**artifacts[art["index"]].get("location", {}), **art}
                 uri = art.get("uri")
                 if not uri:
+                    out.append(Result(tool, rule, "", 0))
                     continue
                 uri = _resolve_base(uri, art.get("uriBaseId"), bases)
                 line = phys.get("region", {}).get("startLine", 1)
-                out.append(Result(tool, str(res.get("ruleId", "")), _relative(uri, repo_root), int(line)))
+                out.append(Result(tool, rule, _relative(uri, repo_root), int(line)))
     return out
 
 
@@ -205,17 +215,20 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
 
     for r in sorted(results, key=lambda x: (x.file, x.line, x.tool, x.rule)):
         cls = rulemap.get(r.tool, {}).get(r.rule)
+        if not r.file:
+            put("unlocated", r)
+            continue
         if cls == HYGIENE:
             put("hygiene", r)
             continue
+        if cls is None:
+            put("unmapped", r)  # classify first: even on a clean repo, so strict mode sees it
+            continue
         if repo["kind"] == "clean":
-            put("fp", r, cls)  # any alert on a clean repo is noise
+            put("fp", r, cls)  # any mapped, non-hygiene alert on a clean repo is noise
             continue
         if scope and not any(r.file.startswith(p) for p in scope):
             put("out_of_scope", r)
-            continue
-        if cls is None:
-            put("unmapped", r)
             continue
         eligible = [f for f in expected["findings"] if _hits(f, r, cls)]
         if eligible:
