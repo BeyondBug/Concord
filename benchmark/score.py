@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import sys
 from collections import Counter
@@ -104,24 +105,32 @@ def _has_scheme(uri: str) -> bool:
     return re.match(r"^[A-Za-z][A-Za-z0-9+.-]+:", uri) is not None
 
 
+def _norm(path: str) -> str:
+    """One repo-relative form for every path: / separators, dot segments resolved, no leading / or ./."""
+    path = posixpath.normpath(path.replace("\\", "/")).lstrip("/")
+    return "" if path == "." else path
+
+
 def _relative(uri: str, repo_root: str | None) -> str:
+    """A SARIF URI (percent-encoded) as a path relative to repo_root."""
     path = unquote(urlparse(uri).path) if _has_scheme(uri) else unquote(uri)
     path = path.replace("\\", "/")
     if re.match(r"^/[A-Za-z]:/", path):
         path = path[1:]  # file:///C:/x parses to /C:/x
+    path = posixpath.normpath(path)
     if repo_root:
-        root = repo_root.replace("\\", "/").rstrip("/") + "/"
-        if path.startswith(root):
-            path = path[len(root):]
-    while path.startswith("./"):
-        path = path[2:]
-    return path.lstrip("/")
+        root = posixpath.normpath(repo_root.replace("\\", "/"))
+        if path == root:
+            path = ""
+        elif path.startswith(root.rstrip("/") + "/"):
+            path = path[len(root.rstrip("/")) + 1:]
+    return _norm(path)
 
 
 def _in_scope(path: str, scope: list[str]) -> bool:
     """True when path is a scope entry or inside one; entries are normalised like result paths."""
     for entry in scope:
-        prefix = _relative(entry, None).rstrip("/")
+        prefix = _norm(entry)  # a plain path: never percent-decoded
         if not prefix or path == prefix or path.startswith(prefix + "/"):
             return True
     return False

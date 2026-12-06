@@ -310,3 +310,13 @@ def test_scope_entries_are_normalised_like_result_paths(entry):
     assert _in_scope("infra/s3.tf", [entry])
     assert not _in_scope("infrastructure/s3.tf", [entry])  # whole path segments only
     assert _in_scope("infra/s3.tf", ["infra/s3.tf"])        # a single file can be in scope
+
+
+def test_scope_handles_root_percent_and_dot_segments():
+    from benchmark.score import _in_scope, _relative
+    assert _in_scope("infra/s3.tf", ["."])                       # repo root
+    assert _in_scope("infra%20dir/main.tf", ["infra%20dir/"])   # literal % in a scope path
+    assert _relative("sub/../infra/s3.tf", None) == "infra/s3.tf"
+    assert _relative("../outside.tf", None) == "../outside.tf"   # still outside, not hidden
+    s = score(VULN, {**LABELS, "scope": ["."]}, [r("NEW_RULE", "infra/s3.tf", 1)], RULEMAP)
+    assert s.summary()["counts"] == {"unmapped": 1}
