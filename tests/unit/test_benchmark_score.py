@@ -199,3 +199,37 @@ def test_fetch_rejects_a_modified_checkout(tmp_path):
     (checkout / "extra.tf").write_text("y\n")
     with pytest.raises(SystemExit, match="extra files"):
         fetch(repo, dest)
+
+
+def test_matching_covers_every_label_a_complete_assignment_can():
+    # A at line 8; B spans 10-14. Hits at 10 and 14: 10 can serve A (distance 2),
+    # 14 can only serve B, so both labels must be covered.
+    labels = {"repo": "demo", "scope": [], "rejected": [], "findings": [
+        {"id": "DEMO-001", "class": "s3-public-acl", "file": "a.tf", "start_line": 8,
+         "end_line": 8, "severity": "HIGH", "why": "first public bucket"},
+        {"id": "DEMO-002", "class": "s3-public-acl", "file": "a.tf", "start_line": 10,
+         "end_line": 14, "severity": "HIGH", "why": "second public bucket"}]}
+    s = score(VULN, labels, [r("CKV_1", "a.tf", 10), r("CKV_1", "a.tf", 14)], RULEMAP)
+    assert s.tp == 2 and s.fn == 0 and "duplicate" not in s.summary()["counts"]
+    # Three hits on two labels: still 2 tp and 1 duplicate.
+    s = score(VULN, labels, [r("CKV_1", "a.tf", x) for x in (10, 12, 14)], RULEMAP)
+    assert s.tp == 2 and s.summary()["counts"]["duplicate"] == 1
+
+
+def test_read_sarif_resolves_uri_base_ids(tmp_path):
+    run = {"tool": {"driver": {"name": "Checkov"}},
+           "originalUriBaseIds": {"ROOT": {"uri": "file:///work/repo/"},
+                                  "INFRA": {"uri": "infra/", "uriBaseId": "ROOT"},
+                                  "LOOP": {"uri": "x/", "uriBaseId": "LOOP"}},
+           "artifacts": [{"location": {"uri": "iam.tf", "uriBaseId": "INFRA"}}],
+           "results": []}
+    def res(art, line):
+        return {"ruleId": "CKV_1", "locations": [{"physicalLocation": {
+            "artifactLocation": art, "region": {"startLine": line}}}]}
+    run["results"] = [res({"uri": "s3.tf", "uriBaseId": "INFRA"}, 1), res({"index": 0}, 2),
+                      res({"uri": "a.tf", "uriBaseId": "MISSING"}, 3),
+                      res({"uri": "b.tf", "uriBaseId": "LOOP"}, 4)]
+    p = tmp_path / "base.sarif"
+    p.write_text(json.dumps({"version": "2.1.0", "runs": [run]}))
+    assert [x.file for x in read_sarif(p, "/work/repo")] == ["infra/s3.tf", "infra/iam.tf",
+                                                             "a.tf", "x/b.tf"]

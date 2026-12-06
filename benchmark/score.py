@@ -109,6 +109,21 @@ def _relative(uri: str, repo_root: str | None) -> str:
     return path.lstrip("/")
 
 
+def _resolve_base(uri: str, base_id: str | None, bases: dict) -> str:
+    """Prefix uri with its uriBaseId chain from run.originalUriBaseIds (SARIF 3.14.14)."""
+    seen: set[str] = set()
+    while base_id and "://" not in uri:
+        if base_id in seen or base_id not in bases:
+            break  # unknown or cyclic base: keep what we have, as the spec allows
+        seen.add(base_id)
+        base = bases[base_id] or {}
+        prefix = base.get("uri", "")
+        if prefix and not prefix.endswith("/"):
+            prefix += "/"
+        uri, base_id = prefix + uri, base.get("uriBaseId")
+    return uri
+
+
 def read_sarif(path: Path, repo_root: str | None = None) -> list[Result]:
     """Flatten a SARIF 2.1.0 log into (tool, rule, file, line) results."""
     log = json.loads(path.read_text(encoding="utf-8"))
@@ -118,16 +133,19 @@ def read_sarif(path: Path, repo_root: str | None = None) -> list[Result]:
     for run in log.get("runs", []):
         tool = run.get("tool", {}).get("driver", {}).get("name", "unknown").lower()
         artifacts = run.get("artifacts", [])
+        bases = run.get("originalUriBaseIds", {}) or {}
         for res in run.get("results", []):
             for loc in res.get("locations", [])[:1]:
                 phys = loc.get("physicalLocation", {})
                 art = phys.get("artifactLocation", {})
-                uri = art.get("uri")
-                if uri is None and isinstance(art.get("index"), int) and 0 <= art["index"] < len(artifacts):
+                if art.get("uri") is None and isinstance(art.get("index"), int) \
+                        and 0 <= art["index"] < len(artifacts):
                     # SARIF lets a location point into run.artifacts instead of repeating the URI.
-                    uri = artifacts[art["index"]].get("location", {}).get("uri")
+                    art = {**artifacts[art["index"]].get("location", {}), **art}
+                uri = art.get("uri")
                 if not uri:
                     continue
+                uri = _resolve_base(uri, art.get("uriBaseId"), bases)
                 line = phys.get("region", {}).get("startLine", 1)
                 out.append(Result(tool, str(res.get("ruleId", "")), _relative(uri, repo_root), int(line)))
     return out
@@ -143,17 +161,36 @@ def _distance(label: dict, line: int) -> int:
     return max(label["start_line"] - line, 0, line - label["end_line"])
 
 
-def _best(findings: list[dict], r: Result, cls: str, matched: set[str]) -> dict | None:
-    """The eligible label for r: unmatched ones first, then the closest range."""
-    eligible = [f for f in findings if _hits(f, r, cls)]
-    return min(eligible, key=lambda f: (f["id"] in matched, _distance(f, r.line), f["start_line"]),
-               default=None)
+def _match(candidates: list[tuple[Result, list[dict]]]) -> dict[int, str]:
+    """Pair results with labels so that as many labels as possible are covered.
+
+    Maximum bipartite matching by augmenting paths (Kuhn). Each result tries its
+    eligible labels closest-first, so distance only breaks ties and never lowers
+    the number of covered labels. Returns {candidate index: label id}.
+    """
+    owner: dict[str, int] = {}  # label id -> candidate index
+
+    def augment(i: int, seen: set[str]) -> bool:
+        r, labels = candidates[i]
+        for f in sorted(labels, key=lambda f: (_distance(f, r.line), f["start_line"])):
+            if f["id"] in seen:
+                continue
+            seen.add(f["id"])
+            if f["id"] not in owner or augment(owner[f["id"]], seen):
+                owner[f["id"]] = i
+                return True
+        return False
+
+    for i in range(len(candidates)):
+        augment(i, set())
+    return {i: fid for fid, i in owner.items()}
 
 
 def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> Score:
     s = Score(repo=repo["name"], kind=repo["kind"])
-    matched: set[str] = set()
     scope = expected.get("scope", [])
+    candidates: list[tuple[Result, list[dict]]] = []
+    candidate_class: list[str] = []
 
     def put(bucket: str, r: Result, cls: str | None = None) -> None:
         s.buckets.setdefault(bucket, []).append(r)
@@ -174,15 +211,19 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
         if cls is None:
             put("unmapped", r)
             continue
-        label = _best(expected["findings"], r, cls, matched)
-        if label is not None:
-            put("duplicate" if label["id"] in matched else "tp", r, cls)
-            matched.add(label["id"])
+        eligible = [f for f in expected["findings"] if _hits(f, r, cls)]
+        if eligible:
+            candidates.append((r, eligible))  # tp or duplicate, decided by the matching below
+            candidate_class.append(cls)
         elif any(_hits(x, r, cls) for x in expected["rejected"]):
             put("fp", r, cls)
         else:
             put("unreviewed", r, cls)
 
+    pairs = _match(candidates)
+    for i, (r, _) in enumerate(candidates):
+        put("tp" if i in pairs else "duplicate", r, candidate_class[i])
+    matched = set(pairs.values())
     s.missed = [f for f in expected["findings"] if f["id"] not in matched]
     for f in s.missed:
         s.by_class.setdefault(f["class"], Counter())["fn"] += 1
