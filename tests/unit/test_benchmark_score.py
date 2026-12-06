@@ -320,3 +320,11 @@ def test_scope_handles_root_percent_and_dot_segments():
     assert _relative("../outside.tf", None) == "../outside.tf"   # still outside, not hidden
     s = score(VULN, {**LABELS, "scope": ["."]}, [r("NEW_RULE", "infra/s3.tf", 1)], RULEMAP)
     assert s.summary()["counts"] == {"unmapped": 1}
+
+
+def test_label_paths_are_normalised_and_parent_paths_stay_out_of_scope():
+    from benchmark.score import _in_scope
+    labels = {**LABELS, "findings": [{**LABELS["findings"][0], "file": "./infra/sub/../s3.tf"}]}
+    assert score(VULN, labels, [r("CKV_1", "infra/s3.tf", 12)], RULEMAP).tp == 1
+    assert not _in_scope("../outside.tf", ["."]) and not _in_scope("..", ["."])
+    assert _in_scope("infra/s3.tf", ["."])

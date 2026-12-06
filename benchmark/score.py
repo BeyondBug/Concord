@@ -129,6 +129,8 @@ def _relative(uri: str, repo_root: str | None) -> str:
 
 def _in_scope(path: str, scope: list[str]) -> bool:
     """True when path is a scope entry or inside one; entries are normalised like result paths."""
+    if path == ".." or path.startswith("../"):
+        return False  # outside the repository, whatever the scope says
     for entry in scope:
         prefix = _norm(entry)  # a plain path: never percent-decoded
         if not prefix or path == prefix or path.startswith(prefix + "/"):
@@ -186,7 +188,7 @@ def read_sarif(path: Path, repo_root: str | None = None) -> list[Result]:
 
 
 def _hits(label: dict, r: Result, cls: str) -> bool:
-    return (label["file"] == r.file and label["class"] == cls
+    return (_norm(label["file"]) == r.file and label["class"] == cls
             and label["start_line"] - LINE_SLACK <= r.line <= label["end_line"] + LINE_SLACK)
 
 
