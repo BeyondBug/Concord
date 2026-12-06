@@ -297,3 +297,8 @@ def test_strict_mode_fails_on_unmapped_rules_in_clean_repos(tmp_path):
 def test_unknown_rules_are_unmapped_even_without_a_location():
     s = score(VULN, LABELS, [Result("checkov", "NEW_RULE", "", 0)], RULEMAP)
     assert s.summary()["counts"] == {"unmapped": 1}
+
+
+def test_unknown_rules_outside_scope_stay_out_of_scope(tmp_path):
+    s = score(VULN, LABELS, [r("NEW_RULE", "app/main.py", 1)], RULEMAP)
+    assert s.summary()["counts"] == {"out_of_scope": 1}

@@ -218,6 +218,9 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
         if cls == HYGIENE:
             put("hygiene", r)
             continue
+        if r.file and scope and not any(r.file.startswith(p) for p in scope):
+            put("out_of_scope", r)  # nothing outside the reviewed paths is judged, mapped or not
+            continue
         if cls is None:
             put("unmapped", r)  # classify first, even on clean repos or without a location
             continue
@@ -226,9 +229,6 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
             continue
         if repo["kind"] == "clean":
             put("fp", r, cls)  # any mapped, non-hygiene alert on a clean repo is noise
-            continue
-        if scope and not any(r.file.startswith(p) for p in scope):
-            put("out_of_scope", r)
             continue
         eligible = [f for f in expected["findings"] if _hits(f, r, cls)]
         if eligible:
