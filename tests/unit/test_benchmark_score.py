@@ -57,10 +57,11 @@ def test_class_and_line_must_both_match():
     assert s.tp == 0 and s.summary()["counts"]["unreviewed"] == 2
 
 
-def test_any_alert_on_a_clean_repo_is_a_false_positive():
+def test_any_mapped_alert_on_a_clean_repo_is_a_false_positive():
     s = score(CLEAN, {"repo": "clean-demo", "scope": [], "findings": [], "rejected": []},
               [r("CKV_1", "main.tf", 4), r("UNKNOWN", "main.tf", 9)], RULEMAP)
-    assert s.fp == 2 and s.precision == 0.0 and s.recall is None
+    assert s.fp == 1 and s.summary()["counts"]["unmapped"] == 1
+    assert s.precision == 0.0 and s.recall is None
 
 
 def test_no_results_means_zero_recall_not_a_crash():
@@ -81,6 +82,7 @@ def test_read_sarif_normalises_paths(tmp_path):
     assert read_sarif(p, "/work/repo") == [
         Result("checkov", "CKV_1", "infra/s3.tf", 11),
         Result("checkov", "CKV_2", "infra/iam.tf", 4),
+        Result("checkov", "CKV_3", "", 0),       # no location: kept, scored as unlocated
     ]
 
 
@@ -250,3 +252,48 @@ def test_file_uris_without_double_slash_are_resolved(tmp_path, base):
 def test_windows_drive_paths_are_not_mistaken_for_schemes():
     from benchmark.score import _relative
     assert _relative("C:/work/repo/s3.tf", "C:/work/repo") == "s3.tf"
+
+
+def _sarif(tmp_path, results, **run):
+    p = tmp_path / "x.sarif"
+    p.write_text(json.dumps({"version": "2.1.0", "runs": [
+        {"tool": {"driver": {"name": "Checkov"}}, "results": results, **run}]}))
+    return p
+
+
+def _loc(uri, line=1):
+    return [{"physicalLocation": {"artifactLocation": {"uri": uri}, "region": {"startLine": line}}}]
+
+
+def test_pass_and_not_applicable_results_are_skipped(tmp_path):
+    p = _sarif(tmp_path, [{"ruleId": "CKV_1", "kind": k, "locations": _loc("a.tf")}
+                          for k in ["pass", "notApplicable", "fail", "review"]]
+               + [{"ruleId": "CKV_1", "locations": _loc("b.tf")}])
+    assert [x.file for x in read_sarif(p)] == ["a.tf", "a.tf", "b.tf"]
+
+
+def test_rule_id_falls_back_to_rule_reference(tmp_path):
+    p = _sarif(tmp_path, [{"rule": {"id": "CKV_2"}, "locations": _loc("a.tf")}])
+    assert read_sarif(p)[0].rule == "CKV_2"
+
+
+@pytest.mark.parametrize("root", ["C:/work/repo", "C:\\work\\repo"])
+def test_windows_file_uris_are_made_relative(tmp_path, root):
+    p = _sarif(tmp_path, [{"ruleId": "CKV_1", "locations": _loc("file:///C:/work/repo/s3.tf")}])
+    assert read_sarif(p, root)[0].file == "s3.tf"
+
+
+def test_unlocated_results_get_their_own_bucket():
+    s = score(VULN, LABELS, [Result("checkov", "CKV_1", "", 0)], RULEMAP)
+    assert s.summary()["counts"] == {"unlocated": 1}
+
+
+def test_strict_mode_fails_on_unmapped_rules_in_clean_repos(tmp_path):
+    from benchmark.score import main
+    p = _sarif(tmp_path, [{"ruleId": "NEW_RULE", "locations": _loc("main.tf")}])
+    assert main(["--repo", "clean-terraform", str(p), "--fail-on-unreviewed"]) == 1
+
+
+def test_unknown_rules_are_unmapped_even_without_a_location():
+    s = score(VULN, LABELS, [Result("checkov", "NEW_RULE", "", 0)], RULEMAP)
+    assert s.summary()["counts"] == {"unmapped": 1}
