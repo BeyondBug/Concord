@@ -124,6 +124,8 @@ def _relative(uri: str, repo_root: str | None) -> str:
             path = ""
         elif path.startswith(root.rstrip("/") + "/"):
             path = path[len(root.rstrip("/")) + 1:]
+    if path.startswith("/") or re.match(r"^[A-Za-z]:/", path):
+        return ""  # absolute and not under --root: no repo-relative location to score
     return _norm(path)
 
 

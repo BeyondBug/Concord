@@ -328,3 +328,12 @@ def test_label_paths_are_normalised_and_parent_paths_stay_out_of_scope():
     assert score(VULN, labels, [r("CKV_1", "infra/s3.tf", 12)], RULEMAP).tp == 1
     assert not _in_scope("../outside.tf", ["."]) and not _in_scope("..", ["."])
     assert _in_scope("infra/s3.tf", ["."])
+
+
+def test_absolute_paths_outside_root_have_no_location(tmp_path):
+    from benchmark.score import _relative
+    assert _relative("file:///work/repo/infra/s3.tf", None) == ""
+    assert _relative("/elsewhere/s3.tf", "/work/repo") == ""
+    assert _relative("C:/elsewhere/s3.tf", "C:/work/repo") == ""
+    unknown = Result("checkov", "NEW_RULE", _relative("file:///work/repo/infra/s3.tf", None), 1)
+    assert score(VULN, LABELS, [unknown], RULEMAP).summary()["counts"] == {"unmapped": 1}
