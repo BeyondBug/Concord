@@ -302,3 +302,11 @@ def test_unknown_rules_are_unmapped_even_without_a_location():
 def test_unknown_rules_outside_scope_stay_out_of_scope(tmp_path):
     s = score(VULN, LABELS, [r("NEW_RULE", "app/main.py", 1)], RULEMAP)
     assert s.summary()["counts"] == {"out_of_scope": 1}
+
+
+@pytest.mark.parametrize("entry", ["infra/", "./infra/", "/infra", "infra"])
+def test_scope_entries_are_normalised_like_result_paths(entry):
+    from benchmark.score import _in_scope
+    assert _in_scope("infra/s3.tf", [entry])
+    assert not _in_scope("infrastructure/s3.tf", [entry])  # whole path segments only
+    assert _in_scope("infra/s3.tf", ["infra/s3.tf"])        # a single file can be in scope

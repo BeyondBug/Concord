@@ -118,6 +118,15 @@ def _relative(uri: str, repo_root: str | None) -> str:
     return path.lstrip("/")
 
 
+def _in_scope(path: str, scope: list[str]) -> bool:
+    """True when path is a scope entry or inside one; entries are normalised like result paths."""
+    for entry in scope:
+        prefix = _relative(entry, None).rstrip("/")
+        if not prefix or path == prefix or path.startswith(prefix + "/"):
+            return True
+    return False
+
+
 def _resolve_base(uri: str, base_id: str | None, bases: dict) -> str:
     """Prefix uri with its uriBaseId chain from run.originalUriBaseIds (SARIF 3.14.14)."""
     seen: set[str] = set()
@@ -218,7 +227,7 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
         if cls == HYGIENE:
             put("hygiene", r)
             continue
-        if r.file and scope and not any(r.file.startswith(p) for p in scope):
+        if r.file and scope and not _in_scope(r.file, scope):
             put("out_of_scope", r)  # nothing outside the reviewed paths is judged, mapped or not
             continue
         if cls is None:
