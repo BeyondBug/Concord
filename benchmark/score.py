@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import sys
 from collections import Counter
@@ -104,18 +105,39 @@ def _has_scheme(uri: str) -> bool:
     return re.match(r"^[A-Za-z][A-Za-z0-9+.-]+:", uri) is not None
 
 
+def _norm(path: str) -> str:
+    """One repo-relative form for every path: / separators, dot segments resolved, no leading / or ./."""
+    path = posixpath.normpath(path.replace("\\", "/")).lstrip("/")
+    return "" if path == "." else path
+
+
 def _relative(uri: str, repo_root: str | None) -> str:
+    """A SARIF URI (percent-encoded) as a path relative to repo_root."""
     path = unquote(urlparse(uri).path) if _has_scheme(uri) else unquote(uri)
     path = path.replace("\\", "/")
     if re.match(r"^/[A-Za-z]:/", path):
         path = path[1:]  # file:///C:/x parses to /C:/x
+    path = posixpath.normpath(path)
     if repo_root:
-        root = repo_root.replace("\\", "/").rstrip("/") + "/"
-        if path.startswith(root):
-            path = path[len(root):]
-    while path.startswith("./"):
-        path = path[2:]
-    return path.lstrip("/")
+        root = posixpath.normpath(repo_root.replace("\\", "/"))
+        if path == root:
+            path = ""
+        elif path.startswith(root.rstrip("/") + "/"):
+            path = path[len(root.rstrip("/")) + 1:]
+    if path.startswith("/") or re.match(r"^[A-Za-z]:/", path):
+        return ""  # absolute and not under --root: no repo-relative location to score
+    return _norm(path)
+
+
+def _in_scope(path: str, scope: list[str]) -> bool:
+    """True when path is a scope entry or inside one; entries are normalised like result paths."""
+    if path == ".." or path.startswith("../"):
+        return False  # outside the repository, whatever the scope says
+    for entry in scope:
+        prefix = _norm(entry)  # a plain path: never percent-decoded
+        if not prefix or path == prefix or path.startswith(prefix + "/"):
+            return True
+    return False
 
 
 def _resolve_base(uri: str, base_id: str | None, bases: dict) -> str:
@@ -168,7 +190,7 @@ def read_sarif(path: Path, repo_root: str | None = None) -> list[Result]:
 
 
 def _hits(label: dict, r: Result, cls: str) -> bool:
-    return (label["file"] == r.file and label["class"] == cls
+    return (_norm(label["file"]) == r.file and label["class"] == cls
             and label["start_line"] - LINE_SLACK <= r.line <= label["end_line"] + LINE_SLACK)
 
 
@@ -218,6 +240,9 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
         if cls == HYGIENE:
             put("hygiene", r)
             continue
+        if r.file and scope and not _in_scope(r.file, scope):
+            put("out_of_scope", r)  # nothing outside the reviewed paths is judged, mapped or not
+            continue
         if cls is None:
             put("unmapped", r)  # classify first, even on clean repos or without a location
             continue
@@ -226,9 +251,6 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
             continue
         if repo["kind"] == "clean":
             put("fp", r, cls)  # any mapped, non-hygiene alert on a clean repo is noise
-            continue
-        if scope and not any(r.file.startswith(p) for p in scope):
-            put("out_of_scope", r)
             continue
         eligible = [f for f in expected["findings"] if _hits(f, r, cls)]
         if eligible:

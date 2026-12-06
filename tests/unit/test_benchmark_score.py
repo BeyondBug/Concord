@@ -297,3 +297,43 @@ def test_strict_mode_fails_on_unmapped_rules_in_clean_repos(tmp_path):
 def test_unknown_rules_are_unmapped_even_without_a_location():
     s = score(VULN, LABELS, [Result("checkov", "NEW_RULE", "", 0)], RULEMAP)
     assert s.summary()["counts"] == {"unmapped": 1}
+
+
+def test_unknown_rules_outside_scope_stay_out_of_scope(tmp_path):
+    s = score(VULN, LABELS, [r("NEW_RULE", "app/main.py", 1)], RULEMAP)
+    assert s.summary()["counts"] == {"out_of_scope": 1}
+
+
+@pytest.mark.parametrize("entry", ["infra/", "./infra/", "/infra", "infra"])
+def test_scope_entries_are_normalised_like_result_paths(entry):
+    from benchmark.score import _in_scope
+    assert _in_scope("infra/s3.tf", [entry])
+    assert not _in_scope("infrastructure/s3.tf", [entry])  # whole path segments only
+    assert _in_scope("infra/s3.tf", ["infra/s3.tf"])        # a single file can be in scope
+
+
+def test_scope_handles_root_percent_and_dot_segments():
+    from benchmark.score import _in_scope, _relative
+    assert _in_scope("infra/s3.tf", ["."])                       # repo root
+    assert _in_scope("infra%20dir/main.tf", ["infra%20dir/"])   # literal % in a scope path
+    assert _relative("sub/../infra/s3.tf", None) == "infra/s3.tf"
+    assert _relative("../outside.tf", None) == "../outside.tf"   # still outside, not hidden
+    s = score(VULN, {**LABELS, "scope": ["."]}, [r("NEW_RULE", "infra/s3.tf", 1)], RULEMAP)
+    assert s.summary()["counts"] == {"unmapped": 1}
+
+
+def test_label_paths_are_normalised_and_parent_paths_stay_out_of_scope():
+    from benchmark.score import _in_scope
+    labels = {**LABELS, "findings": [{**LABELS["findings"][0], "file": "./infra/sub/../s3.tf"}]}
+    assert score(VULN, labels, [r("CKV_1", "infra/s3.tf", 12)], RULEMAP).tp == 1
+    assert not _in_scope("../outside.tf", ["."]) and not _in_scope("..", ["."])
+    assert _in_scope("infra/s3.tf", ["."])
+
+
+def test_absolute_paths_outside_root_have_no_location(tmp_path):
+    from benchmark.score import _relative
+    assert _relative("file:///work/repo/infra/s3.tf", None) == ""
+    assert _relative("/elsewhere/s3.tf", "/work/repo") == ""
+    assert _relative("C:/elsewhere/s3.tf", "C:/work/repo") == ""
+    unknown = Result("checkov", "NEW_RULE", _relative("file:///work/repo/infra/s3.tf", None), 1)
+    assert score(VULN, LABELS, [unknown], RULEMAP).summary()["counts"] == {"unmapped": 1}
