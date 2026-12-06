@@ -292,3 +292,8 @@ def test_strict_mode_fails_on_unmapped_rules_in_clean_repos(tmp_path):
     from benchmark.score import main
     p = _sarif(tmp_path, [{"ruleId": "NEW_RULE", "locations": _loc("main.tf")}])
     assert main(["--repo", "clean-terraform", str(p), "--fail-on-unreviewed"]) == 1
+
+
+def test_unknown_rules_are_unmapped_even_without_a_location():
+    s = score(VULN, LABELS, [Result("checkov", "NEW_RULE", "", 0)], RULEMAP)
+    assert s.summary()["counts"] == {"unmapped": 1}

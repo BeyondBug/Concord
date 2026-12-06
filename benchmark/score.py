@@ -215,14 +215,14 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
 
     for r in sorted(results, key=lambda x: (x.file, x.line, x.tool, x.rule)):
         cls = rulemap.get(r.tool, {}).get(r.rule)
-        if not r.file:
-            put("unlocated", r)
-            continue
         if cls == HYGIENE:
             put("hygiene", r)
             continue
         if cls is None:
-            put("unmapped", r)  # classify first: even on a clean repo, so strict mode sees it
+            put("unmapped", r)  # classify first, even on clean repos or without a location
+            continue
+        if not r.file:
+            put("unlocated", r)
             continue
         if repo["kind"] == "clean":
             put("fp", r, cls)  # any mapped, non-hygiene alert on a clean repo is noise

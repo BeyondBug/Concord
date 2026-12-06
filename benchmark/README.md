@@ -8,7 +8,7 @@ by precision and recall instead of by claims.
 | Path | What |
 |---|---|
 | `repos.yaml` | The corpus: each repository pinned to an exact commit, with its license and kind (`vulnerable` or `clean`). |
-| `labels/<repo>.json` | Ground truth for one repository, validated by `expected.schema.json`. Labels are added one repository per PR; until a repository has labels, its precision and recall show `n/a`. |
+| `labels/<repo>.json` | Ground truth for one repository, validated by `expected.schema.json`. Labels are added one repository per PR. A metric shows `n/a` when its denominator is zero, for example recall for a repository without labels. |
 | `rulemap.yaml` | Maps each tool's rule IDs to a shared issue class, so different tools are scored against the same labels. |
 | `fixtures/` | Clean code written for the benchmark. Any alert on it is a false positive, except hygiene checks (see Scoring). |
 | `fetch.py` | Clones every external repository at its pinned commit into `.bench/`. In-repo fixtures are used where they are, under `benchmark/fixtures/`. |
