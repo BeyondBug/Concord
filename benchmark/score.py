@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
@@ -97,8 +98,13 @@ def load_rulemap(path: Path | None = None) -> dict[str, dict[str, str]]:
     return {tool.lower(): {str(k): v for k, v in (rules or {}).items()} for tool, rules in data.items()}
 
 
+def _has_scheme(uri: str) -> bool:
+    """True for file:/x, file:///x, https://x; two or more letters so C:/x stays a path."""
+    return re.match(r"^[A-Za-z][A-Za-z0-9+.-]+:", uri) is not None
+
+
 def _relative(uri: str, repo_root: str | None) -> str:
-    path = unquote(urlparse(uri).path) if "://" in uri else unquote(uri)
+    path = unquote(urlparse(uri).path) if _has_scheme(uri) else unquote(uri)
     path = path.replace("\\", "/")
     if repo_root:
         root = repo_root.rstrip("/") + "/"
@@ -112,7 +118,7 @@ def _relative(uri: str, repo_root: str | None) -> str:
 def _resolve_base(uri: str, base_id: str | None, bases: dict) -> str:
     """Prefix uri with its uriBaseId chain from run.originalUriBaseIds (SARIF 3.14.14)."""
     seen: set[str] = set()
-    while base_id and "://" not in uri:
+    while base_id and not _has_scheme(uri):
         if base_id in seen or base_id not in bases:
             break  # unknown or cyclic base: keep what we have, as the spec allows
         seen.add(base_id)

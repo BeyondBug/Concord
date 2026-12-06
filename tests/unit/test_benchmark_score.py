@@ -233,3 +233,20 @@ def test_read_sarif_resolves_uri_base_ids(tmp_path):
     p.write_text(json.dumps({"version": "2.1.0", "runs": [run]}))
     assert [x.file for x in read_sarif(p, "/work/repo")] == ["infra/s3.tf", "infra/iam.tf",
                                                              "a.tf", "x/b.tf"]
+
+
+@pytest.mark.parametrize("base", ["file:/work/repo/", "file:///work/repo/", "file://localhost/work/repo/"])
+def test_file_uris_without_double_slash_are_resolved(tmp_path, base):
+    run = {"tool": {"driver": {"name": "Checkov"}},
+           "originalUriBaseIds": {"ROOT": {"uri": base}},
+           "results": [{"ruleId": "CKV_1", "locations": [{"physicalLocation": {
+               "artifactLocation": {"uri": "s3.tf", "uriBaseId": "ROOT"},
+               "region": {"startLine": 1}}}]}]}
+    p = tmp_path / "f.sarif"
+    p.write_text(json.dumps({"version": "2.1.0", "runs": [run]}))
+    assert [x.file for x in read_sarif(p, "/work/repo")] == ["s3.tf"]
+
+
+def test_windows_drive_paths_are_not_mistaken_for_schemes():
+    from benchmark.score import _relative
+    assert _relative("C:/work/repo/s3.tf", "C:/work/repo") == "s3.tf"
