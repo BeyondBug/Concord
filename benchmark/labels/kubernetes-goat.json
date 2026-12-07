@@ -531,7 +531,7 @@
       "id": "KG-055",
       "file": "scenarios/docker-bench-security/deployment.yaml",
       "start_line": 12,
-      "end_line": 56,
+      "end_line": 34,
       "class": "container-privilege-escalation",
       "severity": "MEDIUM",
       "why": "The container retains the ability to gain additional privileges when starting a process."
@@ -603,7 +603,7 @@
       "id": "KG-063",
       "file": "scenarios/docker-bench-security/deployment.yaml",
       "start_line": 12,
-      "end_line": 56,
+      "end_line": 35,
       "class": "mutable-image-tag",
       "severity": "MEDIUM",
       "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
@@ -621,7 +621,7 @@
       "id": "KG-065",
       "file": "scenarios/docker-bench-security/deployment.yaml",
       "start_line": 12,
-      "end_line": 56,
+      "end_line": 53,
       "class": "root-container",
       "severity": "MEDIUM",
       "why": "The container runs with root credentials and the workload does not enforce a non-root user."
@@ -756,7 +756,7 @@
       "id": "KG-080",
       "file": "scenarios/health-check/deployment.yaml",
       "start_line": 1,
-      "end_line": 52,
+      "end_line": 16,
       "class": "container-privilege-escalation",
       "severity": "MEDIUM",
       "why": "The container retains the ability to gain additional privileges when starting a process."
@@ -783,7 +783,7 @@
       "id": "KG-083",
       "file": "scenarios/health-check/deployment.yaml",
       "start_line": 1,
-      "end_line": 52,
+      "end_line": 17,
       "class": "mutable-image-tag",
       "severity": "MEDIUM",
       "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
@@ -801,7 +801,7 @@
       "id": "KG-085",
       "file": "scenarios/health-check/deployment.yaml",
       "start_line": 1,
-      "end_line": 52,
+      "end_line": 16,
       "class": "root-container",
       "severity": "MEDIUM",
       "why": "The container runs with root credentials and the workload does not enforce a non-root user."
@@ -926,7 +926,7 @@
     {
       "id": "KG-099",
       "file": "scenarios/hunger-check/deployment.yaml",
-      "start_line": 38,
+      "start_line": 44,
       "end_line": 44,
       "class": "hardcoded-credential",
       "severity": "MEDIUM",
@@ -935,7 +935,7 @@
     {
       "id": "KG-100",
       "file": "scenarios/hunger-check/deployment.yaml",
-      "start_line": 47,
+      "start_line": 53,
       "end_line": 53,
       "class": "hardcoded-credential",
       "severity": "MEDIUM",
@@ -1008,7 +1008,7 @@
       "id": "KG-108",
       "file": "scenarios/internal-proxy/deployment.yaml",
       "start_line": 1,
-      "end_line": 28,
+      "end_line": 18,
       "class": "container-privilege-escalation",
       "severity": "MEDIUM",
       "why": "The container retains the ability to gain additional privileges when starting a process."
@@ -1026,7 +1026,7 @@
       "id": "KG-110",
       "file": "scenarios/internal-proxy/deployment.yaml",
       "start_line": 1,
-      "end_line": 28,
+      "end_line": 19,
       "class": "mutable-image-tag",
       "severity": "MEDIUM",
       "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
@@ -1035,7 +1035,7 @@
       "id": "KG-111",
       "file": "scenarios/internal-proxy/deployment.yaml",
       "start_line": 1,
-      "end_line": 28,
+      "end_line": 18,
       "class": "root-container",
       "severity": "MEDIUM",
       "why": "The container runs with root credentials and the workload does not enforce a non-root user."
