@@ -43,6 +43,8 @@ checkov:
   CKV2_AZURE_7: password-only-database-authentication
   CKV2_GCP_13: hygiene
   CKV2_GHA_1: excessive-workflow-permissions
+  CKV2_K8S_5: excessive-rbac
+  CKV2_K8S_6: missing-network-policy
   CKV_ALI_1: public-bucket
   CKV_ALI_10: hygiene
   CKV_ALI_11: hygiene
@@ -224,6 +226,9 @@ checkov:
   CKV_AZURE_94: hygiene
   CKV_DOCKER_2: hygiene
   CKV_DOCKER_3: root-container
+  CKV_DOCKER_4: hygiene
+  CKV_DOCKER_7: mutable-image-tag
+  CKV_DOCKER_9: hygiene
   CKV_GCP_1: hygiene
   CKV_GCP_10: hygiene
   CKV_GCP_106: unrestricted-ingress
@@ -289,6 +294,37 @@ checkov:
   CKV_GCP_81: hygiene
   CKV_GCP_88: unrestricted-ingress
   CKV_GCP_9: hygiene
+  CKV_K8S_10: hygiene
+  CKV_K8S_11: missing-resource-limits
+  CKV_K8S_12: hygiene
+  CKV_K8S_13: missing-resource-limits
+  CKV_K8S_14: mutable-image-tag
+  CKV_K8S_155: excessive-rbac
+  CKV_K8S_156: excessive-rbac
+  CKV_K8S_157: excessive-rbac
+  CKV_K8S_158: excessive-rbac
+  CKV_K8S_16: privileged-container
+  CKV_K8S_17: host-pid
+  CKV_K8S_18: host-ipc
+  CKV_K8S_19: host-network
+  CKV_K8S_20: container-privilege-escalation
+  CKV_K8S_21: hygiene
+  CKV_K8S_22: hygiene
+  CKV_K8S_23: root-container
+  CKV_K8S_25: extra-capability
+  CKV_K8S_27: host-runtime-socket
+  CKV_K8S_28: hygiene
+  CKV_K8S_29: hygiene
+  CKV_K8S_30: hygiene
+  CKV_K8S_31: hygiene
+  CKV_K8S_35: hygiene
+  CKV_K8S_37: hygiene
+  CKV_K8S_38: service-account-token
+  CKV_K8S_40: hygiene
+  CKV_K8S_43: mutable-image-tag
+  CKV_K8S_49: excessive-rbac
+  CKV_K8S_8: hygiene
+  CKV_K8S_9: hygiene
   CKV_OCI_10: public-bucket
   CKV_OCI_7: hygiene
   CKV_OCI_8: hygiene
@@ -393,8 +429,14 @@ trivy:
   AZU-0071: cleartext-deployment
   AZU-0072: cleartext-transport
   AZU-0073: hygiene
+  DS-0001: mutable-image-tag
   DS-0002: root-container
+  DS-0005: hygiene
+  DS-0013: hygiene
+  DS-0025: hygiene
   DS-0026: hygiene
+  DS-0029: hygiene
+  DS-0031: hardcoded-credential
   GCP-0001: public-bucket
   GCP-0002: hygiene
   GCP-0014: hygiene
@@ -441,9 +483,53 @@ trivy:
   GCP-0076: hygiene
   GCP-0077: hygiene
   GCP-0078: hygiene
+  KSV-0001: container-privilege-escalation
+  KSV-0003: hygiene
+  KSV-0004: hygiene
+  KSV-0006: host-runtime-socket
+  KSV-0008: host-ipc
+  KSV-0009: host-network
+  KSV-0010: host-pid
+  KSV-0011: missing-resource-limits
+  KSV-0012: root-container
+  KSV-0013: mutable-image-tag
+  KSV-0014: hygiene
+  KSV-0015: hygiene
+  KSV-0016: hygiene
+  KSV-0017: privileged-container
+  KSV-0018: missing-resource-limits
+  KSV-0020: hygiene
+  KSV-0021: hygiene
+  KSV-0022: extra-capability
+  KSV-0023: host-path
+  KSV-0030: hygiene
+  KSV-0044: excessive-rbac
+  KSV-0046: excessive-rbac
+  KSV-0104: hygiene
+  KSV-0105: root-container
+  KSV-0106: hygiene
+  KSV-0110: hygiene
+  KSV-0111: excessive-rbac
+  KSV-0112: excessive-rbac
+  KSV-0117: hygiene
+  KSV-0118: hygiene
+  KSV-0121: host-path
+  KSV-0125: hygiene
 semgrep oss:
+  dockerfile.security.missing-user.missing-user: root-container
   generic.secrets.security.detected-aws-access-key-id-value.detected-aws-access-key-id-value: hardcoded-credential
   generic.secrets.security.detected-aws-secret-access-key.detected-aws-secret-access-key: hardcoded-credential
+  generic.secrets.security.detected-generic-api-key.detected-generic-api-key: hardcoded-credential
+  go.lang.security.audit.dangerous-exec-command.dangerous-exec-command: command-injection
+  go.lang.security.audit.net.use-tls.use-tls: cleartext-transport
+  html.security.audit.missing-integrity.missing-integrity: missing-integrity
+  javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage: csrf
+  javascript.express.security.audit.xss.direct-response-write.direct-response-write: xss
+  javascript.express.security.audit.xss.mustache.explicit-unescape.template-explicit-unescape: xss
+  problem-based-packs.insecure-transport.js-node.using-http-server.using-http-server: cleartext-transport
+  python.django.security.django-no-csrf-token.django-no-csrf-token: csrf
+  python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host: bind-all-interfaces
+  python.flask.security.audit.debug-enabled.debug-enabled: debug-enabled
   terraform.aws.security.aws-db-instance-no-logging.aws-db-instance-no-logging: hygiene
   terraform.aws.security.aws-ebs-volume-unencrypted.aws-ebs-volume-unencrypted: missing-at-rest-encryption
   terraform.aws.security.aws-kms-no-rotation.aws-kms-no-rotation: hygiene
@@ -467,4 +553,13 @@ semgrep oss:
   terraform.lang.security.rds-public-access.rds-public-access: public-datastore
   terraform.lang.security.s3-public-rw-bucket.s3-public-rw-bucket: public-bucket
   yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag: unpinned-action
+  yaml.kubernetes.security.allow-privilege-escalation-no-securitycontext.allow-privilege-escalation-no-securitycontext: container-privilege-escalation
+  yaml.kubernetes.security.allow-privilege-escalation-true.allow-privilege-escalation-true: container-privilege-escalation
+  yaml.kubernetes.security.allow-privilege-escalation.allow-privilege-escalation: container-privilege-escalation
+  yaml.kubernetes.security.exposing-docker-socket-hostpath.exposing-docker-socket-hostpath: host-runtime-socket
+  yaml.kubernetes.security.hostipc-pod.hostipc-pod: host-ipc
+  yaml.kubernetes.security.hostnetwork-pod.hostnetwork-pod: host-network
+  yaml.kubernetes.security.hostpid-pod.hostpid-pod: host-pid
+  yaml.kubernetes.security.privileged-container.privileged-container: privileged-container
+  yaml.kubernetes.security.run-as-non-root.run-as-non-root: root-container
 semgrep: {}
