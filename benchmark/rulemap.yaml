@@ -395,6 +395,8 @@ trivy:
   AZU-0073: hygiene
   DS-0002: root-container
   DS-0026: hygiene
+  DS-0029: hygiene
+  DS-0031: hardcoded-credential
   GCP-0001: public-bucket
   GCP-0002: hygiene
   GCP-0014: hygiene
@@ -441,9 +443,45 @@ trivy:
   GCP-0076: hygiene
   GCP-0077: hygiene
   GCP-0078: hygiene
+  aws-access-key-id: hardcoded-credential
+  stripe-secret-token: hardcoded-credential
 semgrep oss:
+  dockerfile.security.missing-user-entrypoint.missing-user-entrypoint: root-container
+  dockerfile.security.missing-user.missing-user: root-container
   generic.secrets.security.detected-aws-access-key-id-value.detected-aws-access-key-id-value: hardcoded-credential
   generic.secrets.security.detected-aws-secret-access-key.detected-aws-secret-access-key: hardcoded-credential
+  generic.secrets.security.detected-stripe-api-key.detected-stripe-api-key: hardcoded-credential
+  go.lang.security.audit.xss.no-interpolation-js-template-string.no-interpolation-js-template-string: xss
+  html.security.audit.missing-integrity.missing-integrity: missing-integrity
+  python.django.security.audit.csrf-exempt.no-csrf-exempt: csrf
+  python.django.security.django-no-csrf-token.django-no-csrf-token: csrf
+  python.django.security.injection.code.user-eval.user-eval: code-injection
+  python.django.security.injection.sql.sql-injection-using-db-cursor-execute.sql-injection-db-cursor-execute: sql-injection
+  python.django.security.injection.ssrf.ssrf-injection-requests.ssrf-injection-requests: ssrf
+  python.django.security.injection.tainted-sql-string.tainted-sql-string: sql-injection
+  python.django.security.injection.tainted-url-host.tainted-url-host: ssrf
+  python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host: bind-all-interfaces
+  python.flask.security.audit.debug-enabled.debug-enabled: debug-enabled
+  python.flask.security.audit.hardcoded-config.avoid_hardcoded_config_DEBUG: debug-enabled
+  python.flask.security.audit.hardcoded-config.avoid_hardcoded_config_SECRET_KEY: hardcoded-credential
+  python.flask.security.audit.secure-set-cookie.secure-set-cookie: insecure-cookie
+  python.flask.security.injection.nan-injection.nan-injection: non-finite-amount
+  python.flask.security.injection.ssrf-requests.ssrf-requests: ssrf
+  python.flask.security.injection.subprocess-injection.subprocess-injection: command-injection
+  python.flask.security.injection.tainted-sql-string.tainted-sql-string: sql-injection
+  python.flask.security.injection.user-eval.eval-injection: code-injection
+  python.flask.security.insecure-deserialization.insecure-deserialization: unsafe-deserialization
+  python.flask.security.open-redirect.open-redirect: open-redirect
+  python.jwt.security.jwt-hardcode.jwt-python-hardcoded-secret: hardcoded-credential
+  python.lang.security.audit.eval-detected.eval-detected: code-injection
+  python.lang.security.audit.formatted-sql-query.formatted-sql-query: sql-injection
+  python.lang.security.audit.md5-used-as-password.md5-used-as-password: weak-password-hash
+  python.lang.security.audit.subprocess-shell-true.subprocess-shell-true: command-injection
+  python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use: command-injection
+  python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load: unsafe-deserialization
+  python.lang.security.deserialization.pickle.avoid-pickle: unsafe-deserialization
+  python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1: weak-password-hash
+  python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query: sql-injection
   terraform.aws.security.aws-db-instance-no-logging.aws-db-instance-no-logging: hygiene
   terraform.aws.security.aws-ebs-volume-unencrypted.aws-ebs-volume-unencrypted: missing-at-rest-encryption
   terraform.aws.security.aws-kms-no-rotation.aws-kms-no-rotation: hygiene

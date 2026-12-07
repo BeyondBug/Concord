@@ -1,0 +1,2233 @@
+{
+  "repo": "pygoat",
+  "scope": [
+    ".github/workflows/flake8.yml",
+    ".github/workflows/hadolint.yml",
+    ".github/workflows/tests.yml",
+    "Dockerfile",
+    "challenge/labs/bopla_lab/Dockerfile",
+    "challenge/labs/bopla_lab/app.py",
+    "challenge/labs/bopla_lab/templates/login.html",
+    "challenge/labs/business_logic_lab/Dockerfile",
+    "challenge/labs/business_logic_lab/app.py",
+    "challenge/labs/security_headers_lab/Dockerfile",
+    "challenge/labs/security_headers_lab/app.py",
+    "challenge/labs/security_headers_lab/templates/dashboard.html",
+    "challenge/labs/security_headers_lab/templates/login.html",
+    "dockerized_labs/a9_uckv_lab/Dockerfile",
+    "dockerized_labs/a9_uckv_lab/app.py",
+    "dockerized_labs/a9_uckv_lab/templates/lab1.html",
+    "dockerized_labs/a9_uckv_lab/templates/lab2.html",
+    "dockerized_labs/auth_failure_lab/Dockerfile",
+    "dockerized_labs/auth_failure_lab/app.py",
+    "dockerized_labs/auth_failure_lab/templates/lab1.html",
+    "dockerized_labs/auth_failure_lab/templates/lab2.html",
+    "dockerized_labs/auth_failure_lab/templates/lab3.html",
+    "dockerized_labs/broken_access_lab/Dockerfile",
+    "dockerized_labs/broken_access_lab/main.py",
+    "dockerized_labs/broken_access_lab/templates/lab.html",
+    "dockerized_labs/broken_auth_lab/Dockerfile",
+    "dockerized_labs/broken_auth_lab/app.py",
+    "dockerized_labs/broken_auth_lab/templates/lab.html",
+    "dockerized_labs/broken_auth_lab/templates/reset.html",
+    "dockerized_labs/command_injection_lab/Dockerfile",
+    "dockerized_labs/command_injection_lab/app.py",
+    "dockerized_labs/command_injection_lab/templates/lab1.html",
+    "dockerized_labs/command_injection_lab/templates/lab2.html",
+    "dockerized_labs/crypto_failure_lab/Dockerfile",
+    "dockerized_labs/crypto_failure_lab/app.py",
+    "dockerized_labs/crypto_failure_lab/templates/lab1.html",
+    "dockerized_labs/crypto_failure_lab/templates/lab2.html",
+    "dockerized_labs/crypto_failure_lab/templates/lab3.html",
+    "dockerized_labs/dependency_attack_lab/Dockerfile",
+    "dockerized_labs/dependency_attack_lab/app.py",
+    "dockerized_labs/insec_des_lab/Dockerfile",
+    "dockerized_labs/insec_des_lab/main.py",
+    "dockerized_labs/insec_des_lab/templates/index.html",
+    "dockerized_labs/insecure_design_lab/Dockerfile",
+    "dockerized_labs/insecure_design_lab/app.py",
+    "dockerized_labs/insecure_design_lab/templates/lab.html",
+    "dockerized_labs/insecure_design_lab/templates/login.html",
+    "dockerized_labs/insecure_design_lab/templates/register.html",
+    "dockerized_labs/insufficient_logging_lab/Dockerfile",
+    "dockerized_labs/insufficient_logging_lab/app.py",
+    "dockerized_labs/insufficient_logging_lab/templates/lab1.html",
+    "dockerized_labs/insufficient_logging_lab/templates/lab2.html",
+    "dockerized_labs/open_source_library_attack_lab/Dockerfile",
+    "dockerized_labs/open_source_library_attack_lab/app.py",
+    "dockerized_labs/package_injection_lab/Dockerfile",
+    "dockerized_labs/package_injection_lab/app.py",
+    "dockerized_labs/sde/Dockerfile",
+    "dockerized_labs/sde/app.py",
+    "dockerized_labs/sec_misconfig/Dockerfile",
+    "dockerized_labs/sec_misconfig/app.py",
+    "dockerized_labs/sensitive_data_exposure/Dockerfile",
+    "dockerized_labs/sensitive_data_exposure/dataexposure/views.py",
+    "dockerized_labs/sensitive_data_exposure/entrypoint.sh",
+    "dockerized_labs/sensitive_data_exposure/templates/about.html",
+    "dockerized_labs/sensitive_data_exposure/templates/base.html",
+    "dockerized_labs/sensitive_data_exposure/templates/index.html",
+    "dockerized_labs/sensitive_data_exposure/templates/lesson.html",
+    "dockerized_labs/sensitive_data_exposure/templates/login.html",
+    "dockerized_labs/sensitive_data_exposure/templates/profile.html",
+    "dockerized_labs/sensitive_data_exposure/templates/register.html",
+    "dockerized_labs/software_integrity_lab/Dockerfile",
+    "dockerized_labs/software_integrity_lab/app.py",
+    "dockerized_labs/software_integrity_lab/templates/lab2.html",
+    "dockerized_labs/sql_injection_lab/Dockerfile",
+    "dockerized_labs/sql_injection_lab/app.py",
+    "dockerized_labs/sql_injection_lab/templates/lab.html",
+    "dockerized_labs/ssrf_lab/Dockerfile",
+    "dockerized_labs/ssrf_lab/app.py",
+    "dockerized_labs/ssrf_lab/templates/lab1.html",
+    "dockerized_labs/ssrf_lab/templates/lab2.html",
+    "dockerized_labs/template_injection_lab/Dockerfile",
+    "dockerized_labs/template_injection_lab/app.py",
+    "dockerized_labs/template_injection_lab/templates/lab.html",
+    "dockerized_labs/xss_lab/Dockerfile",
+    "dockerized_labs/xss_lab/app.py",
+    "dockerized_labs/xss_lab/templates/lab1.html",
+    "dockerized_labs/xss_lab/templates/lab2.html",
+    "dockerized_labs/xss_lab/templates/lab3.html",
+    "dockerized_labs/xxe_lab/Dockerfile",
+    "dockerized_labs/xxe_lab/app.py",
+    "introduction/views.py"
+  ],
+  "findings": [
+    {
+      "id": "PG-001",
+      "file": ".github/workflows/flake8.yml",
+      "start_line": 22,
+      "end_line": 22,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The lint job uses a mutable Checkout tag."
+    },
+    {
+      "id": "PG-002",
+      "file": ".github/workflows/flake8.yml",
+      "start_line": 25,
+      "end_line": 25,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The lint job uses a mutable setup-python tag."
+    },
+    {
+      "id": "PG-003",
+      "file": ".github/workflows/hadolint.yml",
+      "start_line": 32,
+      "end_line": 32,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The Docker lint job uses a mutable Checkout tag."
+    },
+    {
+      "id": "PG-004",
+      "file": ".github/workflows/hadolint.yml",
+      "start_line": 35,
+      "end_line": 35,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The Docker lint job uses a mutable third-party action tag."
+    },
+    {
+      "id": "PG-005",
+      "file": ".github/workflows/tests.yml",
+      "start_line": 18,
+      "end_line": 18,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The test job uses a mutable Checkout tag."
+    },
+    {
+      "id": "PG-006",
+      "file": ".github/workflows/tests.yml",
+      "start_line": 21,
+      "end_line": 21,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The test job uses a mutable setup-python tag."
+    },
+    {
+      "id": "PG-007",
+      "file": "Dockerfile",
+      "start_line": 1,
+      "end_line": 47,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-008",
+      "file": "challenge/labs/bopla_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-009",
+      "file": "challenge/labs/bopla_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-010",
+      "file": "challenge/labs/bopla_lab/app.py",
+      "start_line": 48,
+      "end_line": 54,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The project application authenticates users using literal demonstration passwords."
+    },
+    {
+      "id": "PG-011",
+      "file": "challenge/labs/bopla_lab/app.py",
+      "start_line": 67,
+      "end_line": 79,
+      "class": "shared-auth-state",
+      "severity": "HIGH",
+      "why": "A successful login sets one process-wide current user, so another client can inherit the signed-in identity."
+    },
+    {
+      "id": "PG-012",
+      "file": "challenge/labs/bopla_lab/app.py",
+      "start_line": 100,
+      "end_line": 110,
+      "class": "overbroad-response",
+      "severity": "HIGH",
+      "why": "The project details endpoint returns sensitive properties to every logged-in role without filtering them."
+    },
+    {
+      "id": "PG-013",
+      "file": "challenge/labs/business_logic_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-014",
+      "file": "challenge/labs/business_logic_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-015",
+      "file": "challenge/labs/business_logic_lab/app.py",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The cookie that protects cart state uses a signing key fixed in the source."
+    },
+    {
+      "id": "PG-016",
+      "file": "challenge/labs/business_logic_lab/app.py",
+      "start_line": 105,
+      "end_line": 138,
+      "class": "unbounded-discount",
+      "severity": "MEDIUM",
+      "why": "The default coupon path appends the same coupon repeatedly and the price calculation applies each entry."
+    },
+    {
+      "id": "PG-017",
+      "file": "challenge/labs/security_headers_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-018",
+      "file": "challenge/labs/security_headers_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-019",
+      "file": "challenge/labs/security_headers_lab/app.py",
+      "start_line": 15,
+      "end_line": 15,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The app trusts a Flask session signed with a static key declared in source."
+    },
+    {
+      "id": "PG-020",
+      "file": "challenge/labs/security_headers_lab/app.py",
+      "start_line": 36,
+      "end_line": 61,
+      "class": "clickjacking",
+      "severity": "MEDIUM",
+      "why": "The default response removes the frame-ancestors policy and permits the transfer UI to be framed."
+    },
+    {
+      "id": "PG-021",
+      "file": "challenge/labs/security_headers_lab/app.py",
+      "start_line": 119,
+      "end_line": 134,
+      "class": "non-finite-amount",
+      "severity": "HIGH",
+      "why": "The transfer handler compares the amount only to zero and the balance, letting a non-finite floating-point value corrupt the balance."
+    },
+    {
+      "id": "PG-022",
+      "file": "challenge/labs/security_headers_lab/app.py",
+      "start_line": 183,
+      "end_line": 189,
+      "class": "open-redirect",
+      "severity": "MEDIUM",
+      "why": "The secure-mode endpoint sends clients to the supplied referrer without checking its origin."
+    },
+    {
+      "id": "PG-023",
+      "file": "challenge/labs/security_headers_lab/templates/login.html",
+      "start_line": 23,
+      "end_line": 23,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "The login POST establishes a browser session without any CSRF token or same-origin check."
+    },
+    {
+      "id": "PG-024",
+      "file": "dockerized_labs/a9_uckv_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-025",
+      "file": "dockerized_labs/a9_uckv_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 24,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-026",
+      "file": "dockerized_labs/a9_uckv_lab/app.py",
+      "start_line": 59,
+      "end_line": 63,
+      "class": "unsafe-deserialization",
+      "severity": "CRITICAL",
+      "why": "File uploads are passed to the PyYAML loader that can construct arbitrary Python objects."
+    },
+    {
+      "id": "PG-027",
+      "file": "dockerized_labs/a9_uckv_lab/app.py",
+      "start_line": 79,
+      "end_line": 94,
+      "class": "code-injection",
+      "severity": "CRITICAL",
+      "why": "The Pillow version installed by the lab evaluates a request-provided expression through ImageMath."
+    },
+    {
+      "id": "PG-028",
+      "file": "dockerized_labs/auth_failure_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-029",
+      "file": "dockerized_labs/auth_failure_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 10,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-030",
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 97,
+      "end_line": 104,
+      "class": "weak-otp",
+      "severity": "HIGH",
+      "why": "A three-digit value from Python's ordinary PRNG protects the administrator OTP challenge."
+    },
+    {
+      "id": "PG-031",
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 117,
+      "end_line": 127,
+      "class": "missing-rate-limit",
+      "severity": "HIGH",
+      "why": "The verification handler accepts arbitrarily many OTP attempts without a counter or throttling."
+    },
+    {
+      "id": "PG-032",
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 137,
+      "end_line": 172,
+      "class": "account-enumeration",
+      "severity": "MEDIUM",
+      "why": "The login response distinguishes nonexistent usernames, bad passwords for valid users, and locked accounts."
+    },
+    {
+      "id": "PG-033",
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 181,
+      "end_line": 197,
+      "class": "forged-session",
+      "severity": "HIGH",
+      "why": "The response identifies users based on unsigned cookie claims and trusts the cookie's own expiration field."
+    },
+    {
+      "id": "PG-034",
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 222,
+      "end_line": 227,
+      "class": "insecure-cookie",
+      "severity": "MEDIUM",
+      "why": "The active session cookie is emitted without HttpOnly or Secure."
+    },
+    {
+      "id": "PG-035",
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 238,
+      "end_line": 238,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-036",
+      "file": "dockerized_labs/auth_failure_lab/templates/lab1.html",
+      "start_line": 18,
+      "end_line": 18,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "The verification POST relies on a browser-supplied account cookie and provides no CSRF token or same-origin validation."
+    },
+    {
+      "id": "PG-037",
+      "file": "dockerized_labs/auth_failure_lab/templates/lab3.html",
+      "start_line": 12,
+      "end_line": 12,
+      "class": "csrf",
+      "severity": "LOW",
+      "why": "The logout form clears the lab's account cookie but does not check its submission origin."
+    },
+    {
+      "id": "PG-038",
+      "file": "dockerized_labs/auth_failure_lab/templates/lab3.html",
+      "start_line": 17,
+      "end_line": 17,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "The login form establishes a browser session without binding submission to a trusted origin."
+    },
+    {
+      "id": "PG-039",
+      "file": "dockerized_labs/broken_access_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-040",
+      "file": "dockerized_labs/broken_access_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-041",
+      "file": "dockerized_labs/broken_access_lab/main.py",
+      "start_line": 16,
+      "end_line": 20,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The login handler compares submitted credentials to literal passwords for the built-in user and administrator."
+    },
+    {
+      "id": "PG-042",
+      "file": "dockerized_labs/broken_access_lab/main.py",
+      "start_line": 33,
+      "end_line": 40,
+      "class": "forged-session",
+      "severity": "HIGH",
+      "why": "The login view accepts an unsigned administrator cookie as authorization before checking credentials."
+    },
+    {
+      "id": "PG-043",
+      "file": "dockerized_labs/broken_access_lab/main.py",
+      "start_line": 59,
+      "end_line": 60,
+      "class": "insecure-cookie",
+      "severity": "MEDIUM",
+      "why": "The authorization-bearing cookie omits Secure and HttpOnly."
+    },
+    {
+      "id": "PG-044",
+      "file": "dockerized_labs/broken_access_lab/main.py",
+      "start_line": 70,
+      "end_line": 70,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-045",
+      "file": "dockerized_labs/broken_access_lab/templates/lab.html",
+      "start_line": 19,
+      "end_line": 19,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "A successful login POST sets the user's browser cookie without an origin check or CSRF token."
+    },
+    {
+      "id": "PG-046",
+      "file": "dockerized_labs/broken_auth_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-047",
+      "file": "dockerized_labs/broken_auth_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 21,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-048",
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 15,
+      "end_line": 16,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The application uses a public signing key for Flask's signed flash-message session data."
+    },
+    {
+      "id": "PG-049",
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 19,
+      "end_line": 29,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The login handler accepts credentials for two accounts whose passwords are committed in cleartext."
+    },
+    {
+      "id": "PG-050",
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 62,
+      "end_line": 66,
+      "class": "insecure-cookie",
+      "severity": "MEDIUM",
+      "why": "Both branches set the session cookie without Secure or HttpOnly."
+    },
+    {
+      "id": "PG-051",
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 74,
+      "end_line": 87,
+      "class": "plaintext-password-storage",
+      "severity": "MEDIUM",
+      "why": "Registration stores supplied passwords directly and the login handler compares them as plaintext."
+    },
+    {
+      "id": "PG-052",
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 95,
+      "end_line": 112,
+      "class": "credential-exposure",
+      "severity": "HIGH",
+      "why": "The password reset request returns the selected account's reset token to the caller rather than verifying ownership."
+    },
+    {
+      "id": "PG-053",
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 122,
+      "end_line": 137,
+      "class": "forged-session",
+      "severity": "HIGH",
+      "why": "The dashboard trusts an unsigned username decoded from a cookie without verifying session integrity."
+    },
+    {
+      "id": "PG-054",
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 147,
+      "end_line": 147,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-055",
+      "file": "dockerized_labs/broken_auth_lab/templates/lab.html",
+      "start_line": 13,
+      "end_line": 13,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "The login form creates the lab session without a CSRF token or origin check."
+    },
+    {
+      "id": "PG-056",
+      "file": "dockerized_labs/command_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-057",
+      "file": "dockerized_labs/command_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 14,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-058",
+      "file": "dockerized_labs/command_injection_lab/app.py",
+      "start_line": 18,
+      "end_line": 30,
+      "class": "command-injection",
+      "severity": "CRITICAL",
+      "why": "The DNS lookup handler includes a form value in a string evaluated by a shell."
+    },
+    {
+      "id": "PG-059",
+      "file": "dockerized_labs/command_injection_lab/app.py",
+      "start_line": 45,
+      "end_line": 49,
+      "class": "code-injection",
+      "severity": "CRITICAL",
+      "why": "The expression handler evaluates arbitrary user input as Python code."
+    },
+    {
+      "id": "PG-060",
+      "file": "dockerized_labs/command_injection_lab/app.py",
+      "start_line": 60,
+      "end_line": 60,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-061",
+      "file": "dockerized_labs/crypto_failure_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-062",
+      "file": "dockerized_labs/crypto_failure_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 11,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-063",
+      "file": "dockerized_labs/crypto_failure_lab/app.py",
+      "start_line": 24,
+      "end_line": 25,
+      "class": "weak-password-hash",
+      "severity": "MEDIUM",
+      "why": "The second login lab checks passwords with a fast unsalted SHA-1 digest."
+    },
+    {
+      "id": "PG-064",
+      "file": "dockerized_labs/crypto_failure_lab/app.py",
+      "start_line": 35,
+      "end_line": 39,
+      "class": "weak-password-hash",
+      "severity": "MEDIUM",
+      "why": "The first login lab checks passwords with a fast unsalted MD5 digest."
+    },
+    {
+      "id": "PG-065",
+      "file": "dockerized_labs/crypto_failure_lab/app.py",
+      "start_line": 63,
+      "end_line": 77,
+      "class": "forged-session",
+      "severity": "HIGH",
+      "why": "The server trusts an unsigned Base64 value for the username and session expiry when selecting administrator content."
+    },
+    {
+      "id": "PG-066",
+      "file": "dockerized_labs/crypto_failure_lab/app.py",
+      "start_line": 84,
+      "end_line": 88,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The third login handler accepts a literal password from source."
+    },
+    {
+      "id": "PG-067",
+      "file": "dockerized_labs/crypto_failure_lab/app.py",
+      "start_line": 101,
+      "end_line": 101,
+      "class": "insecure-cookie",
+      "severity": "MEDIUM",
+      "why": "The authentication cookie has neither Secure nor HttpOnly set."
+    },
+    {
+      "id": "PG-068",
+      "file": "dockerized_labs/crypto_failure_lab/templates/lab3.html",
+      "start_line": 21,
+      "end_line": 21,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "The POST establishes an account cookie without checking the request's origin."
+    },
+    {
+      "id": "PG-069",
+      "file": "dockerized_labs/dependency_attack_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-070",
+      "file": "dockerized_labs/dependency_attack_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-071",
+      "file": "dockerized_labs/dependency_attack_lab/app.py",
+      "start_line": 9,
+      "end_line": 14,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The exercise hardcodes the sample API, database and user credentials used by its data collection functions."
+    },
+    {
+      "id": "PG-072",
+      "file": "dockerized_labs/dependency_attack_lab/app.py",
+      "start_line": 95,
+      "end_line": 102,
+      "class": "credential-exposure",
+      "severity": "HIGH",
+      "why": "This endpoint returns all records collected by the simulated malicious dependency without authenticating the caller."
+    },
+    {
+      "id": "PG-073",
+      "file": "dockerized_labs/dependency_attack_lab/app.py",
+      "start_line": 198,
+      "end_line": 198,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-074",
+      "file": "dockerized_labs/insec_des_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-075",
+      "file": "dockerized_labs/insec_des_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 15,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-076",
+      "file": "dockerized_labs/insec_des_lab/Dockerfile",
+      "start_line": 15,
+      "end_line": 15,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts a Flask server explicitly in debug mode."
+    },
+    {
+      "id": "PG-077",
+      "file": "dockerized_labs/insec_des_lab/main.py",
+      "start_line": 34,
+      "end_line": 43,
+      "class": "unsafe-deserialization",
+      "severity": "CRITICAL",
+      "why": "The deserialize handler unpickles caller-provided bytes before checking the loaded object's type or attributes."
+    },
+    {
+      "id": "PG-078",
+      "file": "dockerized_labs/insecure_design_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-079",
+      "file": "dockerized_labs/insecure_design_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-080",
+      "file": "dockerized_labs/insecure_design_lab/app.py",
+      "start_line": 8,
+      "end_line": 8,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The application's session signing key is fixed in source and protects the user ID trusted by ticket operations."
+    },
+    {
+      "id": "PG-081",
+      "file": "dockerized_labs/insecure_design_lab/app.py",
+      "start_line": 67,
+      "end_line": 79,
+      "class": "plaintext-password-storage",
+      "severity": "MEDIUM",
+      "why": "Registration stores the user's password directly in the database and the login view compares it in cleartext."
+    },
+    {
+      "id": "PG-082",
+      "file": "dockerized_labs/insecure_design_lab/app.py",
+      "start_line": 101,
+      "end_line": 113,
+      "class": "race-prone-quota",
+      "severity": "MEDIUM",
+      "why": "Ticket issuance counts existing tickets before inserting and committing, so concurrent requests can exceed the per-account quota."
+    },
+    {
+      "id": "PG-083",
+      "file": "dockerized_labs/insecure_design_lab/app.py",
+      "start_line": 153,
+      "end_line": 153,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-084",
+      "file": "dockerized_labs/insecure_design_lab/templates/lab.html",
+      "start_line": 29,
+      "end_line": 29,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "Ticket issuance uses the browser's session and accepts a state-changing POST without checking a token or request origin."
+    },
+    {
+      "id": "PG-085",
+      "file": "dockerized_labs/insecure_design_lab/templates/login.html",
+      "start_line": 11,
+      "end_line": 11,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "The unauthenticated POST establishes the victim browser's session without an origin check or CSRF token."
+    },
+    {
+      "id": "PG-086",
+      "file": "dockerized_labs/insecure_design_lab/templates/register.html",
+      "start_line": 11,
+      "end_line": 11,
+      "class": "csrf",
+      "severity": "MEDIUM",
+      "why": "Successful registration sets an authenticated session in the submitting browser without validating the request's origin."
+    },
+    {
+      "id": "PG-087",
+      "file": "dockerized_labs/insufficient_logging_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-088",
+      "file": "dockerized_labs/insufficient_logging_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-089",
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 14,
+      "end_line": 15,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The login handler authenticates the administrator with a password fixed in source."
+    },
+    {
+      "id": "PG-090",
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 44,
+      "end_line": 45,
+      "class": "log-injection",
+      "severity": "LOW",
+      "why": "A failed login writes the submitted username directly into a line-oriented log without removing control characters."
+    },
+    {
+      "id": "PG-091",
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 55,
+      "end_line": 79,
+      "class": "missing-authentication",
+      "severity": "HIGH",
+      "why": "Password and role change handlers select an account by submitted username without verifying the caller owns the account or has administrator privileges."
+    },
+    {
+      "id": "PG-092",
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 96,
+      "end_line": 96,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-093",
+      "file": "dockerized_labs/open_source_library_attack_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-094",
+      "file": "dockerized_labs/open_source_library_attack_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-095",
+      "file": "dockerized_labs/open_source_library_attack_lab/app.py",
+      "start_line": 259,
+      "end_line": 259,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-096",
+      "file": "dockerized_labs/package_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-097",
+      "file": "dockerized_labs/package_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-098",
+      "file": "dockerized_labs/package_injection_lab/app.py",
+      "start_line": 9,
+      "end_line": 16,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The package lab stores a sample billing key and other example credentials as source literals and collects them in its simulated activity log."
+    },
+    {
+      "id": "PG-099",
+      "file": "dockerized_labs/package_injection_lab/app.py",
+      "start_line": 115,
+      "end_line": 125,
+      "class": "credential-exposure",
+      "severity": "HIGH",
+      "why": "The unauthenticated activity response returns all data collected in the simulated package run."
+    },
+    {
+      "id": "PG-100",
+      "file": "dockerized_labs/package_injection_lab/app.py",
+      "start_line": 260,
+      "end_line": 260,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-101",
+      "file": "dockerized_labs/sde/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-102",
+      "file": "dockerized_labs/sde/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-103",
+      "file": "dockerized_labs/sde/app.py",
+      "start_line": 5,
+      "end_line": 17,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "Sample database, API and signing credentials are declared as literals in the configuration exposed by the lab."
+    },
+    {
+      "id": "PG-104",
+      "file": "dockerized_labs/sde/app.py",
+      "start_line": 7,
+      "end_line": 49,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-105",
+      "file": "dockerized_labs/sde/app.py",
+      "start_line": 37,
+      "end_line": 42,
+      "class": "credential-exposure",
+      "severity": "HIGH",
+      "why": "The error handler places the entire application configuration and a secret in the raised exception visible through debugging."
+    },
+    {
+      "id": "PG-106",
+      "file": "dockerized_labs/sec_misconfig/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-107",
+      "file": "dockerized_labs/sec_misconfig/Dockerfile",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-108",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 10,
+      "end_line": 15,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The lab declares example service credentials in source and passes one to the header-protected secret response."
+    },
+    {
+      "id": "PG-109",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 27,
+      "end_line": 34,
+      "class": "spoofable-source-address",
+      "severity": "HIGH",
+      "why": "An untrusted host header alone controls whether the response includes the configured secret."
+    },
+    {
+      "id": "PG-110",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 37,
+      "end_line": 42,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "Authentication succeeds when a custom header equals a literal shared key from source."
+    },
+    {
+      "id": "PG-111",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 51,
+      "end_line": 82,
+      "class": "credential-exposure",
+      "severity": "HIGH",
+      "why": "An unauthenticated missing route produces a debug exception with synthetic configuration secrets in its local variables."
+    },
+    {
+      "id": "PG-112",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 54,
+      "end_line": 65,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The error path builds a configuration object from literal database, cloud and billing credentials used in the exercise."
+    },
+    {
+      "id": "PG-113",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 91,
+      "end_line": 109,
+      "class": "missing-authentication",
+      "severity": "HIGH",
+      "why": "The issuer signs an administrator role supplied by the caller without verifying identity or privileges."
+    },
+    {
+      "id": "PG-114",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 97,
+      "end_line": 117,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The token issuance and verification endpoints share a literal known signing secret."
+    },
+    {
+      "id": "PG-115",
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 135,
+      "end_line": 135,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-116",
+      "file": "dockerized_labs/sensitive_data_exposure/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-117",
+      "file": "dockerized_labs/sensitive_data_exposure/Dockerfile",
+      "start_line": 1,
+      "end_line": 19,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-118",
+      "file": "dockerized_labs/sensitive_data_exposure/dataexposure/views.py",
+      "start_line": 102,
+      "end_line": 124,
+      "class": "overbroad-response",
+      "severity": "HIGH",
+      "why": "The API returns unmasked personal and financial fields and an API key that the profile view otherwise masks."
+    },
+    {
+      "id": "PG-119",
+      "file": "dockerized_labs/sensitive_data_exposure/dataexposure/views.py",
+      "start_line": 128,
+      "end_line": 150,
+      "class": "missing-authentication",
+      "severity": "HIGH",
+      "why": "The bulk data route returns sensitive fields for every user without authenticating or authorizing the caller."
+    },
+    {
+      "id": "PG-120",
+      "file": "dockerized_labs/sensitive_data_exposure/entrypoint.sh",
+      "start_line": 8,
+      "end_line": 11,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The entrypoint creates a demonstration user with a predictable password checked into the shell script."
+    },
+    {
+      "id": "PG-121",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/about.html",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet without a hash to verify its contents."
+    },
+    {
+      "id": "PG-122",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/about.html",
+      "start_line": 91,
+      "end_line": 91,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-123",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/about.html",
+      "start_line": 92,
+      "end_line": 92,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-124",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/about.html",
+      "start_line": 93,
+      "end_line": 93,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-125",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/base.html",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet without a hash to verify its contents."
+    },
+    {
+      "id": "PG-126",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/base.html",
+      "start_line": 60,
+      "end_line": 60,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-127",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/base.html",
+      "start_line": 61,
+      "end_line": 61,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-128",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/base.html",
+      "start_line": 62,
+      "end_line": 62,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-129",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/index.html",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet without a hash to verify its contents."
+    },
+    {
+      "id": "PG-130",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/index.html",
+      "start_line": 132,
+      "end_line": 132,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-131",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/index.html",
+      "start_line": 133,
+      "end_line": 133,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-132",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/index.html",
+      "start_line": 134,
+      "end_line": 134,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-133",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/lesson.html",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet without a hash to verify its contents."
+    },
+    {
+      "id": "PG-134",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/lesson.html",
+      "start_line": 337,
+      "end_line": 337,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-135",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/lesson.html",
+      "start_line": 338,
+      "end_line": 338,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-136",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/lesson.html",
+      "start_line": 339,
+      "end_line": 339,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-137",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/lesson.html",
+      "start_line": 340,
+      "end_line": 340,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-138",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/login.html",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet without a hash to verify its contents."
+    },
+    {
+      "id": "PG-139",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/login.html",
+      "start_line": 82,
+      "end_line": 82,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-140",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/login.html",
+      "start_line": 83,
+      "end_line": 83,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-141",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/login.html",
+      "start_line": 84,
+      "end_line": 84,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-142",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/profile.html",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet without a hash to verify its contents."
+    },
+    {
+      "id": "PG-143",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/profile.html",
+      "start_line": 211,
+      "end_line": 211,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-144",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/profile.html",
+      "start_line": 212,
+      "end_line": 212,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-145",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/profile.html",
+      "start_line": 213,
+      "end_line": 213,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-146",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/profile.html",
+      "start_line": 214,
+      "end_line": 214,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-147",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/register.html",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet without a hash to verify its contents."
+    },
+    {
+      "id": "PG-148",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/register.html",
+      "start_line": 93,
+      "end_line": 93,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-149",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/register.html",
+      "start_line": 94,
+      "end_line": 94,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-150",
+      "file": "dockerized_labs/sensitive_data_exposure/templates/register.html",
+      "start_line": 95,
+      "end_line": 95,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party script without an integrity hash, allowing changed CDN content to run in the page origin."
+    },
+    {
+      "id": "PG-151",
+      "file": "dockerized_labs/software_integrity_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-152",
+      "file": "dockerized_labs/software_integrity_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-153",
+      "file": "dockerized_labs/software_integrity_lab/app.py",
+      "start_line": 40,
+      "end_line": 40,
+      "class": "insecure-cookie",
+      "severity": "MEDIUM",
+      "why": "The lab cookie carries user state without Secure or HttpOnly attributes."
+    },
+    {
+      "id": "PG-154",
+      "file": "dockerized_labs/software_integrity_lab/app.py",
+      "start_line": 41,
+      "end_line": 47,
+      "class": "unsafe-deserialization",
+      "severity": "CRITICAL",
+      "why": "The lab deserializes a caller-controlled cookie with pickle before checking the result."
+    },
+    {
+      "id": "PG-155",
+      "file": "dockerized_labs/software_integrity_lab/app.py",
+      "start_line": 90,
+      "end_line": 90,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-156",
+      "file": "dockerized_labs/software_integrity_lab/templates/lab2.html",
+      "start_line": 40,
+      "end_line": 46,
+      "class": "xss",
+      "severity": "MEDIUM",
+      "why": "The template interpolates the user-controlled name into executable JavaScript without JavaScript string encoding."
+    },
+    {
+      "id": "PG-157",
+      "file": "dockerized_labs/sql_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-158",
+      "file": "dockerized_labs/sql_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-159",
+      "file": "dockerized_labs/sql_injection_lab/app.py",
+      "start_line": 24,
+      "end_line": 28,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The database initialization seeds a known administrator password that the SQL comparison accepts directly."
+    },
+    {
+      "id": "PG-160",
+      "file": "dockerized_labs/sql_injection_lab/app.py",
+      "start_line": 45,
+      "end_line": 57,
+      "class": "sql-injection",
+      "severity": "HIGH",
+      "why": "The login handler interpolates both credentials into a query string executed as SQL."
+    },
+    {
+      "id": "PG-161",
+      "file": "dockerized_labs/sql_injection_lab/app.py",
+      "start_line": 62,
+      "end_line": 69,
+      "class": "error-disclosure",
+      "severity": "LOW",
+      "why": "Failed logins send the constructed query to the client, and SQL failures also expose the database driver's error."
+    },
+    {
+      "id": "PG-162",
+      "file": "dockerized_labs/sql_injection_lab/app.py",
+      "start_line": 78,
+      "end_line": 78,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-163",
+      "file": "dockerized_labs/ssrf_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-164",
+      "file": "dockerized_labs/ssrf_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-165",
+      "file": "dockerized_labs/ssrf_lab/app.py",
+      "start_line": 17,
+      "end_line": 25,
+      "class": "path-traversal",
+      "severity": "HIGH",
+      "why": "The file reader joins a form value to the application directory without enforcing that the resolved path stays there."
+    },
+    {
+      "id": "PG-166",
+      "file": "dockerized_labs/ssrf_lab/app.py",
+      "start_line": 32,
+      "end_line": 39,
+      "class": "ssrf",
+      "severity": "HIGH",
+      "why": "The URL fetcher requests and returns a caller-selected destination without validating its address."
+    },
+    {
+      "id": "PG-167",
+      "file": "dockerized_labs/ssrf_lab/app.py",
+      "start_line": 45,
+      "end_line": 58,
+      "class": "spoofable-source-address",
+      "severity": "HIGH",
+      "why": "The internal route accepts a caller-supplied forwarding header when determining whether a request is local."
+    },
+    {
+      "id": "PG-168",
+      "file": "dockerized_labs/template_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-169",
+      "file": "dockerized_labs/template_injection_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-170",
+      "file": "dockerized_labs/template_injection_lab/app.py",
+      "start_line": 20,
+      "end_line": 44,
+      "class": "server-template-injection",
+      "severity": "CRITICAL",
+      "why": "Blog text is saved as part of the Jinja template source that the application renders for subsequent requests."
+    },
+    {
+      "id": "PG-171",
+      "file": "dockerized_labs/template_injection_lab/app.py",
+      "start_line": 123,
+      "end_line": 123,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    },
+    {
+      "id": "PG-172",
+      "file": "dockerized_labs/xss_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-173",
+      "file": "dockerized_labs/xss_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 19,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-174",
+      "file": "dockerized_labs/xss_lab/app.py",
+      "start_line": 82,
+      "end_line": 84,
+      "class": "open-redirect",
+      "severity": "MEDIUM",
+      "why": "The theme endpoint redirects to the request referrer without requiring a same-origin target."
+    },
+    {
+      "id": "PG-175",
+      "file": "dockerized_labs/xss_lab/templates/lab1.html",
+      "start_line": 27,
+      "end_line": 30,
+      "class": "xss",
+      "severity": "MEDIUM",
+      "why": "The template bypasses escaping on the reflected search query."
+    },
+    {
+      "id": "PG-176",
+      "file": "dockerized_labs/xss_lab/templates/lab2.html",
+      "start_line": 20,
+      "end_line": 25,
+      "class": "xss",
+      "severity": "MEDIUM",
+      "why": "The template treats user-supplied text as trusted HTML after the view performs only a narrow string filter."
+    },
+    {
+      "id": "PG-177",
+      "file": "dockerized_labs/xss_lab/templates/lab3.html",
+      "start_line": 20,
+      "end_line": 30,
+      "class": "xss",
+      "severity": "MEDIUM",
+      "why": "The template inserts user-derived text directly into a script body. Removing word characters does not prevent JavaScript evaluation."
+    },
+    {
+      "id": "PG-178",
+      "file": "dockerized_labs/xxe_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The application image uses a Python base from an end-of-life interpreter release series."
+    },
+    {
+      "id": "PG-179",
+      "file": "dockerized_labs/xxe_lab/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container inherits root privileges from its base image and does not switch to an unprivileged user before starting."
+    },
+    {
+      "id": "PG-180",
+      "file": "dockerized_labs/xxe_lab/app.py",
+      "start_line": 51,
+      "end_line": 67,
+      "class": "xxe",
+      "severity": "HIGH",
+      "why": "The XML parser resolves external general entities before processing the submitted XML document."
+    },
+    {
+      "id": "PG-181",
+      "file": "dockerized_labs/xxe_lab/app.py",
+      "start_line": 95,
+      "end_line": 95,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
+    }
+  ],
+  "rejected": [
+    {
+      "file": ".github/workflows/flake8.yml",
+      "start_line": 1,
+      "end_line": 19,
+      "class": "excessive-workflow-permissions",
+      "reason": "The workflow supplies no write-all permission setting and its inherited repository permissions cannot be inferred from the file."
+    },
+    {
+      "file": "challenge/labs/bopla_lab/app.py",
+      "start_line": 152,
+      "end_line": 152,
+      "class": "bind-all-interfaces",
+      "reason": "The fixture is a container application and its network interface is the expected service binding."
+    },
+    {
+      "file": "challenge/labs/bopla_lab/app.py",
+      "start_line": 152,
+      "end_line": 152,
+      "class": "debug-enabled",
+      "reason": "The fixture runs Flask via its CLI without requesting debug, so the main-module startup branch is skipped."
+    },
+    {
+      "file": "challenge/labs/bopla_lab/templates/login.html",
+      "start_line": 17,
+      "end_line": 17,
+      "class": "csrf",
+      "reason": "The POST changes shared global state without any client session. That shared authentication flaw is scored at the handler."
+    },
+    {
+      "file": "challenge/labs/business_logic_lab/app.py",
+      "start_line": 200,
+      "end_line": 200,
+      "class": "bind-all-interfaces",
+      "reason": "The fixture is a container application and the host binding is required for the service."
+    },
+    {
+      "file": "challenge/labs/business_logic_lab/app.py",
+      "start_line": 200,
+      "end_line": 200,
+      "class": "debug-enabled",
+      "reason": "The fixture starts the Flask CLI without debug. Its direct script startup branch does not run."
+    },
+    {
+      "file": "challenge/labs/security_headers_lab/app.py",
+      "start_line": 233,
+      "end_line": 233,
+      "class": "bind-all-interfaces",
+      "reason": "The service is meant to listen on the container network interface so the host can reach it."
+    },
+    {
+      "file": "challenge/labs/security_headers_lab/app.py",
+      "start_line": 233,
+      "end_line": 233,
+      "class": "debug-enabled",
+      "reason": "The container invokes the Flask CLI without debug and does not run this script branch."
+    },
+    {
+      "file": "challenge/labs/security_headers_lab/templates/dashboard.html",
+      "start_line": 109,
+      "end_line": 109,
+      "class": "xss",
+      "reason": "The interpolated value is formatted as a number with two decimal places before it reaches the script."
+    },
+    {
+      "file": "dockerized_labs/a9_uckv_lab/app.py",
+      "start_line": 124,
+      "end_line": 124,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/a9_uckv_lab/app.py",
+      "start_line": 124,
+      "end_line": 124,
+      "class": "debug-enabled",
+      "reason": "The fixture container starts the Gunicorn WSGI entrypoint, which does not run this direct script startup branch."
+    },
+    {
+      "file": "dockerized_labs/a9_uckv_lab/templates/lab1.html",
+      "start_line": 22,
+      "end_line": 22,
+      "class": "csrf",
+      "reason": "The upload handler does not require browser credentials. Unsafe YAML parsing is scored directly at the handler."
+    },
+    {
+      "file": "dockerized_labs/a9_uckv_lab/templates/lab2.html",
+      "start_line": 24,
+      "end_line": 24,
+      "class": "csrf",
+      "reason": "The image handler does not use ambient client credentials, so there is no session boundary for a cross-site form to bypass."
+    },
+    {
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 12,
+      "end_line": 12,
+      "class": "hardcoded-credential",
+      "reason": "The lab verifies its own OTP and session cookies without using the configured Flask signing key."
+    },
+    {
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 96,
+      "end_line": 112,
+      "class": "insecure-cookie",
+      "reason": "The email cookies contain the caller-provided account identifier. The OTP challenge weakness is tracked separately."
+    },
+    {
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 205,
+      "end_line": 209,
+      "class": "insecure-cookie",
+      "reason": "The cookie write expires the browser's existing session cookie and contains no session value."
+    },
+    {
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 238,
+      "end_line": 238,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/auth_failure_lab/templates/lab1.html",
+      "start_line": 30,
+      "end_line": 30,
+      "class": "csrf",
+      "reason": "OTP initiation accepts an arbitrary account identifier directly. A request does not need any existing browser authorization."
+    },
+    {
+      "file": "dockerized_labs/auth_failure_lab/templates/lab2.html",
+      "start_line": 14,
+      "end_line": 14,
+      "class": "csrf",
+      "reason": "The handler can authenticate or lock an account using explicit form parameters without using the browser's credentials."
+    },
+    {
+      "file": "dockerized_labs/broken_access_lab/main.py",
+      "start_line": 70,
+      "end_line": 70,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/broken_auth_lab/app.py",
+      "start_line": 147,
+      "end_line": 147,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/broken_auth_lab/templates/lab.html",
+      "start_line": 29,
+      "end_line": 29,
+      "class": "csrf",
+      "reason": "Registration uses explicit username, email and password values and does not depend on an existing browser session."
+    },
+    {
+      "file": "dockerized_labs/broken_auth_lab/templates/lab.html",
+      "start_line": 40,
+      "end_line": 40,
+      "class": "csrf",
+      "reason": "The reset request uses the email supplied in the form and does not depend on ambient authentication."
+    },
+    {
+      "file": "dockerized_labs/broken_auth_lab/templates/reset.html",
+      "start_line": 13,
+      "end_line": 13,
+      "class": "csrf",
+      "reason": "There is no matching confirmation POST route in the application at this commit."
+    },
+    {
+      "file": "dockerized_labs/command_injection_lab/app.py",
+      "start_line": 6,
+      "end_line": 6,
+      "class": "hardcoded-credential",
+      "reason": "The configured sample signing secret is unused by these handlers, which do not read or write a signed session."
+    },
+    {
+      "file": "dockerized_labs/command_injection_lab/app.py",
+      "start_line": 60,
+      "end_line": 60,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/command_injection_lab/templates/lab1.html",
+      "start_line": 10,
+      "end_line": 10,
+      "class": "csrf",
+      "reason": "The DNS lookup handler accepts anonymous requests and uses no browser session authority."
+    },
+    {
+      "file": "dockerized_labs/command_injection_lab/templates/lab2.html",
+      "start_line": 10,
+      "end_line": 10,
+      "class": "csrf",
+      "reason": "The expression handler accepts anonymous requests. Unsafe evaluation is scored on that handler."
+    },
+    {
+      "file": "dockerized_labs/crypto_failure_lab/app.py",
+      "start_line": 115,
+      "end_line": 115,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/crypto_failure_lab/templates/lab1.html",
+      "start_line": 15,
+      "end_line": 15,
+      "class": "csrf",
+      "reason": "The handler checks submitted credentials and displays the result without setting a session or modifying protected state."
+    },
+    {
+      "file": "dockerized_labs/crypto_failure_lab/templates/lab2.html",
+      "start_line": 15,
+      "end_line": 15,
+      "class": "csrf",
+      "reason": "The handler checks submitted credentials and returns a page without changing browser session state."
+    },
+    {
+      "file": "dockerized_labs/dependency_attack_lab/app.py",
+      "start_line": 7,
+      "end_line": 7,
+      "class": "hardcoded-credential",
+      "reason": "The configured Flask signing key does not protect session state here. The sample credentials actually collected and returned by the exercise are labeled separately."
+    },
+    {
+      "file": "dockerized_labs/dependency_attack_lab/app.py",
+      "start_line": 198,
+      "end_line": 198,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/insec_des_lab/main.py",
+      "start_line": 24,
+      "end_line": 31,
+      "class": "unsafe-deserialization",
+      "reason": "This route serializes a newly constructed User instance. The separate deserialize handler is the one that loads untrusted bytes."
+    },
+    {
+      "file": "dockerized_labs/insec_des_lab/main.py",
+      "start_line": 61,
+      "end_line": 61,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/insec_des_lab/templates/index.html",
+      "start_line": 67,
+      "end_line": 67,
+      "class": "csrf",
+      "reason": "This anonymous form serializes the submitted value and returns a response without relying on browser credentials."
+    },
+    {
+      "file": "dockerized_labs/insec_des_lab/templates/index.html",
+      "start_line": 75,
+      "end_line": 75,
+      "class": "csrf",
+      "reason": "The deserialize form is anonymous. Its unsafe parsing is scored at the handler."
+    },
+    {
+      "file": "dockerized_labs/insecure_design_lab/app.py",
+      "start_line": 153,
+      "end_line": 153,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/insecure_design_lab/templates/lab.html",
+      "start_line": 39,
+      "end_line": 39,
+      "class": "csrf",
+      "reason": "The ticket lookup displays the result and does not redeem a ticket or perform another state change."
+    },
+    {
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 96,
+      "end_line": 96,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/insufficient_logging_lab/templates/lab1.html",
+      "start_line": 18,
+      "end_line": 18,
+      "class": "csrf",
+      "reason": "The credential check redirects on success without creating a session or changing account state."
+    },
+    {
+      "file": "dockerized_labs/insufficient_logging_lab/templates/lab2.html",
+      "start_line": 18,
+      "end_line": 18,
+      "class": "csrf",
+      "reason": "The target permits anonymous password changes, so it does not rely on victim browser authority. The missing authentication is scored in the view."
+    },
+    {
+      "file": "dockerized_labs/insufficient_logging_lab/templates/lab2.html",
+      "start_line": 32,
+      "end_line": 32,
+      "class": "csrf",
+      "reason": "The target permits anonymous role changes. The missing authorization is scored directly in the view."
+    },
+    {
+      "file": "dockerized_labs/open_source_library_attack_lab/app.py",
+      "start_line": 5,
+      "end_line": 5,
+      "class": "hardcoded-credential",
+      "reason": "The lab does not use Flask-signed sessions. Its embedded dependency examples are strings inspected for teaching purposes."
+    },
+    {
+      "file": "dockerized_labs/open_source_library_attack_lab/app.py",
+      "start_line": 259,
+      "end_line": 259,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/package_injection_lab/app.py",
+      "start_line": 7,
+      "end_line": 7,
+      "class": "hardcoded-credential",
+      "reason": "The configured Flask session key is unused by the package simulation endpoints."
+    },
+    {
+      "file": "dockerized_labs/package_injection_lab/app.py",
+      "start_line": 260,
+      "end_line": 260,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/sde/app.py",
+      "start_line": 49,
+      "end_line": 49,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/sec_misconfig/Dockerfile",
+      "start_line": 12,
+      "end_line": 13,
+      "class": "hardcoded-credential",
+      "reason": "The Dockerfile environment values look like signing secrets, but this application's actual exercise code does not read either of these variables."
+    },
+    {
+      "file": "dockerized_labs/sec_misconfig/app.py",
+      "start_line": 135,
+      "end_line": 135,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/sensitive_data_exposure/templates/login.html",
+      "start_line": 54,
+      "end_line": 54,
+      "class": "csrf",
+      "reason": "The form renders a Django CSRF token on the next line and posts to a view protected by CSRF middleware."
+    },
+    {
+      "file": "dockerized_labs/software_integrity_lab/app.py",
+      "start_line": 9,
+      "end_line": 9,
+      "class": "hardcoded-credential",
+      "reason": "This app uses an explicit cookie and does not use the configured Flask session signing key in the lab handlers."
+    },
+    {
+      "file": "dockerized_labs/software_integrity_lab/app.py",
+      "start_line": 18,
+      "end_line": 20,
+      "class": "unsafe-deserialization",
+      "reason": "This expression serializes a local object during initialization."
+    },
+    {
+      "file": "dockerized_labs/software_integrity_lab/app.py",
+      "start_line": 90,
+      "end_line": 90,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/sql_injection_lab/app.py",
+      "start_line": 7,
+      "end_line": 7,
+      "class": "hardcoded-credential",
+      "reason": "This lab renders login results directly and does not use the configured Flask secret to sign session state."
+    },
+    {
+      "file": "dockerized_labs/sql_injection_lab/app.py",
+      "start_line": 78,
+      "end_line": 78,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/sql_injection_lab/templates/lab.html",
+      "start_line": 12,
+      "end_line": 12,
+      "class": "csrf",
+      "reason": "The handler reads test credentials and renders the result without using or setting a browser session."
+    },
+    {
+      "file": "dockerized_labs/ssrf_lab/app.py",
+      "start_line": 65,
+      "end_line": 65,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/ssrf_lab/templates/lab1.html",
+      "start_line": 16,
+      "end_line": 28,
+      "class": "csrf",
+      "reason": "The four forms call the same anonymous file reader. They do not use ambient authentication for their requests."
+    },
+    {
+      "file": "dockerized_labs/ssrf_lab/templates/lab2.html",
+      "start_line": 16,
+      "end_line": 16,
+      "class": "csrf",
+      "reason": "The URL fetcher is anonymous and does not change authenticated state."
+    },
+    {
+      "file": "dockerized_labs/template_injection_lab/app.py",
+      "start_line": 72,
+      "end_line": 80,
+      "class": "insecure-cookie",
+      "reason": "The theme cookie changes display preferences only and carries no authentication data."
+    },
+    {
+      "file": "dockerized_labs/template_injection_lab/app.py",
+      "start_line": 123,
+      "end_line": 123,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/template_injection_lab/templates/lab.html",
+      "start_line": 11,
+      "end_line": 11,
+      "class": "csrf",
+      "reason": "The handler permits anyone to create posts without using session credentials. The resulting template injection is scored at the handler."
+    },
+    {
+      "file": "dockerized_labs/xss_lab/app.py",
+      "start_line": 84,
+      "end_line": 86,
+      "class": "insecure-cookie",
+      "reason": "The cookie stores a cosmetic theme choice and never authorizes a request or carries protected information."
+    },
+    {
+      "file": "dockerized_labs/xss_lab/app.py",
+      "start_line": 94,
+      "end_line": 94,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/xss_lab/templates/lab2.html",
+      "start_line": 12,
+      "end_line": 17,
+      "class": "csrf",
+      "reason": "This form reflects submitted text without using authentication or changing any server-side state."
+    },
+    {
+      "file": "dockerized_labs/xss_lab/templates/lab3.html",
+      "start_line": 12,
+      "end_line": 16,
+      "class": "csrf",
+      "reason": "This form produces a rendered response from the submitted value without relying on ambient credentials or changing server-side state."
+    },
+    {
+      "file": "dockerized_labs/xxe_lab/app.py",
+      "start_line": 8,
+      "end_line": 8,
+      "class": "hardcoded-credential",
+      "reason": "The XML lab's handlers do not use the configured Flask session signing secret for authentication or other signed state."
+    },
+    {
+      "file": "dockerized_labs/xxe_lab/app.py",
+      "start_line": 95,
+      "end_line": 95,
+      "class": "bind-all-interfaces",
+      "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "introduction/views.py",
+      "start_line": 155,
+      "end_line": 160,
+      "class": "csrf",
+      "reason": "The authenticated handler renders an introduction and does not change server state."
+    },
+    {
+      "file": "introduction/views.py",
+      "start_line": 258,
+      "end_line": 263,
+      "class": "csrf",
+      "reason": "The authenticated handler renders an introduction and does not change server state."
+    },
+    {
+      "file": "introduction/views.py",
+      "start_line": 269,
+      "end_line": 274,
+      "class": "csrf",
+      "reason": "The authenticated handler renders an introduction and does not change server state."
+    }
+  ]
+}
