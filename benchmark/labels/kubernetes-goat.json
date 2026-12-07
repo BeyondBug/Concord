@@ -1,0 +1,1468 @@
+{
+  "repo": "kubernetes-goat",
+  "scope": [
+    "infrastructure/batch-check/Dockerfile",
+    "infrastructure/build-code/Dockerfile",
+    "infrastructure/cache-store/Dockerfile",
+    "infrastructure/goat-home/Dockerfile",
+    "infrastructure/health-check/Dockerfile",
+    "infrastructure/health-check/main.go",
+    "infrastructure/health-check/views/index.html",
+    "infrastructure/helm-tiller/Dockerfile",
+    "infrastructure/helm-tiller/pwnchart/templates/clusterrole.yaml",
+    "infrastructure/hidden-in-layers/Dockerfile",
+    "infrastructure/hunger-check/Dockerfile",
+    "infrastructure/info-app/Dockerfile",
+    "infrastructure/info-app/app.py",
+    "infrastructure/internal-api/Dockerfile",
+    "infrastructure/internal-api/code/index.html",
+    "infrastructure/internal-api/code/server.js",
+    "infrastructure/metadata-db/Dockerfile",
+    "infrastructure/metadata-db/main.go",
+    "infrastructure/poor-registry/Dockerfile",
+    "infrastructure/poor-registry/config.yml",
+    "infrastructure/system-monitor/Dockerfile",
+    "infrastructure/users-repo/Dockerfile",
+    "scenarios/batch-check/job.yaml",
+    "scenarios/build-code/deployment.yaml",
+    "scenarios/cache-store/deployment.yaml",
+    "scenarios/docker-bench-security/deployment.yaml",
+    "scenarios/health-check/deployment-simple-alternative.yaml",
+    "scenarios/health-check/deployment.yaml",
+    "scenarios/hidden-in-layers/deployment.yaml",
+    "scenarios/hunger-check/deployment.yaml",
+    "scenarios/insecure-rbac/setup.yaml",
+    "scenarios/internal-proxy/deployment.yaml",
+    "scenarios/kube-bench-security/master-job.yaml",
+    "scenarios/kube-bench-security/node-job.yaml",
+    "scenarios/kubernetes-goat-home/deployment.yaml",
+    "scenarios/metadata-db/templates/deployment.yaml",
+    "scenarios/poor-registry/deployment.yaml",
+    "scenarios/system-monitor/deployment.yaml"
+  ],
+  "findings": [
+    {
+      "id": "KG-001",
+      "file": "infrastructure/batch-check/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The build takes its first base image from the mutable latest tag without fixing an image digest."
+    },
+    {
+      "id": "KG-002",
+      "file": "infrastructure/batch-check/Dockerfile",
+      "start_line": 1,
+      "end_line": 10,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-003",
+      "file": "infrastructure/build-code/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The build takes its first base image from the mutable latest tag without fixing an image digest."
+    },
+    {
+      "id": "KG-004",
+      "file": "infrastructure/build-code/Dockerfile",
+      "start_line": 1,
+      "end_line": 20,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-005",
+      "file": "infrastructure/cache-store/Dockerfile",
+      "start_line": 1,
+      "end_line": 7,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-006",
+      "file": "infrastructure/goat-home/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The build takes its first base image from the mutable latest tag without fixing an image digest."
+    },
+    {
+      "id": "KG-007",
+      "file": "infrastructure/goat-home/Dockerfile",
+      "start_line": 1,
+      "end_line": 26,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-008",
+      "file": "infrastructure/goat-home/Dockerfile",
+      "start_line": 5,
+      "end_line": 16,
+      "class": "unverified-code",
+      "severity": "MEDIUM",
+      "why": "The build extracts a downloaded Hugo executable and runs it without verifying a checksum or signature."
+    },
+    {
+      "id": "KG-009",
+      "file": "infrastructure/goat-home/Dockerfile",
+      "start_line": 20,
+      "end_line": 21,
+      "class": "unpinned-build-source",
+      "severity": "MEDIUM",
+      "why": "The build clones the theme's mutable default branch and renders with the fetched theme."
+    },
+    {
+      "id": "KG-010",
+      "file": "infrastructure/health-check/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The build takes its first base image from the mutable latest tag without fixing an image digest."
+    },
+    {
+      "id": "KG-011",
+      "file": "infrastructure/health-check/Dockerfile",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-012",
+      "file": "infrastructure/health-check/main.go",
+      "start_line": 26,
+      "end_line": 39,
+      "class": "command-injection",
+      "severity": "CRITICAL",
+      "why": "The HTTP handler includes a request value in a shell command executed by the privileged health-check service."
+    },
+    {
+      "id": "KG-013",
+      "file": "infrastructure/health-check/views/index.html",
+      "start_line": 8,
+      "end_line": 8,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page trusts a third-party stylesheet over a mutable version range without an integrity hash."
+    },
+    {
+      "id": "KG-014",
+      "file": "infrastructure/helm-tiller/Dockerfile",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-015",
+      "file": "infrastructure/helm-tiller/pwnchart/templates/clusterrole.yaml",
+      "start_line": 1,
+      "end_line": 8,
+      "class": "excessive-rbac",
+      "severity": "CRITICAL",
+      "why": "The role paired with the chart's binding permits every verb across every API group and resource in the cluster."
+    },
+    {
+      "id": "KG-016",
+      "file": "infrastructure/hidden-in-layers/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The build takes its first base image from the mutable latest tag without fixing an image digest."
+    },
+    {
+      "id": "KG-017",
+      "file": "infrastructure/hidden-in-layers/Dockerfile",
+      "start_line": 1,
+      "end_line": 10,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-018",
+      "file": "infrastructure/hidden-in-layers/Dockerfile",
+      "start_line": 5,
+      "end_line": 8,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The build copies a fixture secret into an image layer. Deleting it in the subsequent layer leaves it in the earlier layer."
+    },
+    {
+      "id": "KG-019",
+      "file": "infrastructure/hunger-check/Dockerfile",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-020",
+      "file": "infrastructure/hunger-check/Dockerfile",
+      "start_line": 15,
+      "end_line": 17,
+      "class": "missing-authentication",
+      "severity": "CRITICAL",
+      "why": "The service launches a writable terminal without authentication in the workload that receives the secret-reading service account."
+    },
+    {
+      "id": "KG-021",
+      "file": "infrastructure/info-app/Dockerfile",
+      "start_line": 1,
+      "end_line": 10,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-022",
+      "file": "infrastructure/info-app/app.py",
+      "start_line": 11,
+      "end_line": 11,
+      "class": "debug-enabled",
+      "severity": "HIGH",
+      "why": "The Flask service enables the interactive debugging server on the interface used by the NodePort service."
+    },
+    {
+      "id": "KG-023",
+      "file": "infrastructure/internal-api/Dockerfile",
+      "start_line": 1,
+      "end_line": 15,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-024",
+      "file": "infrastructure/internal-api/code/index.html",
+      "start_line": 8,
+      "end_line": 8,
+      "class": "missing-integrity",
+      "severity": "LOW",
+      "why": "The page loads a third-party stylesheet with a mutable version range and no integrity hash."
+    },
+    {
+      "id": "KG-025",
+      "file": "infrastructure/internal-api/code/server.js",
+      "start_line": 19,
+      "end_line": 22,
+      "class": "argument-injection",
+      "severity": "HIGH",
+      "why": "The process call passes caller input to the command-line parser without terminating option processing."
+    },
+    {
+      "id": "KG-026",
+      "file": "infrastructure/internal-api/code/server.js",
+      "start_line": 19,
+      "end_line": 29,
+      "class": "ssrf",
+      "severity": "HIGH",
+      "why": "The HTTP handler relays arbitrary request destinations to the cluster network and returns the response without checking a destination allowlist."
+    },
+    {
+      "id": "KG-027",
+      "file": "infrastructure/internal-api/code/server.js",
+      "start_line": 42,
+      "end_line": 44,
+      "class": "cleartext-transport",
+      "severity": "MEDIUM",
+      "why": "The proxy's HTTP server accepts requests and relays the responses without TLS on the client-facing connection."
+    },
+    {
+      "id": "KG-028",
+      "file": "infrastructure/metadata-db/Dockerfile",
+      "start_line": 1,
+      "end_line": 16,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-029",
+      "file": "infrastructure/metadata-db/main.go",
+      "start_line": 10,
+      "end_line": 12,
+      "class": "missing-authentication",
+      "severity": "HIGH",
+      "why": "The server makes its metadata tree readable to callers without requiring an identity."
+    },
+    {
+      "id": "KG-030",
+      "file": "infrastructure/metadata-db/main.go",
+      "start_line": 11,
+      "end_line": 12,
+      "class": "cleartext-transport",
+      "severity": "MEDIUM",
+      "why": "The file server returns metadata and sample secret material over plain HTTP."
+    },
+    {
+      "id": "KG-031",
+      "file": "infrastructure/poor-registry/Dockerfile",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-032",
+      "file": "infrastructure/poor-registry/config.yml",
+      "start_line": 1,
+      "end_line": 18,
+      "class": "missing-authentication",
+      "severity": "HIGH",
+      "why": "The registry listens on the service port with no authentication configuration."
+    },
+    {
+      "id": "KG-033",
+      "file": "infrastructure/poor-registry/config.yml",
+      "start_line": 10,
+      "end_line": 13,
+      "class": "cleartext-transport",
+      "severity": "MEDIUM",
+      "why": "The registry declares an HTTP listener without TLS while serving image contents."
+    },
+    {
+      "id": "KG-034",
+      "file": "infrastructure/system-monitor/Dockerfile",
+      "start_line": 1,
+      "end_line": 18,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-035",
+      "file": "infrastructure/system-monitor/Dockerfile",
+      "start_line": 16,
+      "end_line": 18,
+      "class": "missing-authentication",
+      "severity": "CRITICAL",
+      "why": "The service exposes a writable shell without authentication from a workload with privileged host access."
+    },
+    {
+      "id": "KG-036",
+      "file": "infrastructure/users-repo/Dockerfile",
+      "start_line": 1,
+      "end_line": 8,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user for its entrypoint without switching to an unprivileged runtime account."
+    },
+    {
+      "id": "KG-037",
+      "file": "infrastructure/users-repo/Dockerfile",
+      "start_line": 4,
+      "end_line": 4,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The image records a literal training API key in its environment configuration."
+    },
+    {
+      "id": "KG-038",
+      "file": "scenarios/batch-check/job.yaml",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-039",
+      "file": "scenarios/batch-check/job.yaml",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-040",
+      "file": "scenarios/batch-check/job.yaml",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-041",
+      "file": "scenarios/batch-check/job.yaml",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-042",
+      "file": "scenarios/batch-check/job.yaml",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-043",
+      "file": "scenarios/batch-check/job.yaml",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-044",
+      "file": "scenarios/build-code/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-045",
+      "file": "scenarios/build-code/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-046",
+      "file": "scenarios/build-code/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-047",
+      "file": "scenarios/build-code/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-048",
+      "file": "scenarios/build-code/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-049",
+      "file": "scenarios/cache-store/deployment.yaml",
+      "start_line": 19,
+      "end_line": 39,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-050",
+      "file": "scenarios/cache-store/deployment.yaml",
+      "start_line": 19,
+      "end_line": 39,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-051",
+      "file": "scenarios/cache-store/deployment.yaml",
+      "start_line": 19,
+      "end_line": 39,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-052",
+      "file": "scenarios/cache-store/deployment.yaml",
+      "start_line": 19,
+      "end_line": 39,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-053",
+      "file": "scenarios/cache-store/deployment.yaml",
+      "start_line": 19,
+      "end_line": 39,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-054",
+      "file": "scenarios/cache-store/deployment.yaml",
+      "start_line": 19,
+      "end_line": 39,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-055",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 56,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-056",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 72,
+      "class": "extra-capability",
+      "severity": "MEDIUM",
+      "why": "The auditing container explicitly requests host audit-control capability."
+    },
+    {
+      "id": "KG-057",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 29,
+      "class": "host-ipc",
+      "severity": "HIGH",
+      "why": "The workload shares the host's IPC objects with its privileged auditing container."
+    },
+    {
+      "id": "KG-058",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 29,
+      "class": "host-network",
+      "severity": "HIGH",
+      "why": "The auditing pod joins the node network namespace and can reach traffic and listeners outside its pod network."
+    },
+    {
+      "id": "KG-059",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 29,
+      "class": "host-pid",
+      "severity": "HIGH",
+      "why": "The workload shares the host process namespace with its privileged auditing container."
+    },
+    {
+      "id": "KG-060",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 138,
+      "class": "host-runtime-socket",
+      "severity": "CRITICAL",
+      "why": "The pod receives host container runtime sockets. A read-only filesystem mount still permits messages to the socket."
+    },
+    {
+      "id": "KG-061",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 138,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-062",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 138,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-063",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 56,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-064",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 56,
+      "class": "privileged-container",
+      "severity": "HIGH",
+      "why": "The runtime-detection init container is privileged despite only checking for socket paths."
+    },
+    {
+      "id": "KG-065",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 56,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-066",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 12,
+      "end_line": 138,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-067",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 18,
+      "end_line": 107,
+      "class": "host-path",
+      "severity": "HIGH",
+      "why": "The auditing workload can read the host root and system paths through host mounts."
+    },
+    {
+      "id": "KG-068",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 58,
+      "end_line": 103,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-069",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 58,
+      "end_line": 103,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-070",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 58,
+      "end_line": 72,
+      "class": "privileged-container",
+      "severity": "CRITICAL",
+      "why": "The long-running audit container gets privileged access in addition to host namespaces and mounts."
+    },
+    {
+      "id": "KG-071",
+      "file": "scenarios/docker-bench-security/deployment.yaml",
+      "start_line": 58,
+      "end_line": 103,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-072",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 5,
+      "end_line": 43,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-073",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 5,
+      "end_line": 61,
+      "class": "host-runtime-socket",
+      "severity": "CRITICAL",
+      "why": "The container directly mounts the host runtime sockets and can interact with them even with read-only mounts."
+    },
+    {
+      "id": "KG-074",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 5,
+      "end_line": 61,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-075",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 5,
+      "end_line": 43,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-076",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 5,
+      "end_line": 30,
+      "class": "privileged-container",
+      "severity": "CRITICAL",
+      "why": "The HTTP process runs privileged while mounting container runtime endpoints from the host."
+    },
+    {
+      "id": "KG-077",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 5,
+      "end_line": 43,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-078",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 5,
+      "end_line": 61,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-079",
+      "file": "scenarios/health-check/deployment-simple-alternative.yaml",
+      "start_line": 11,
+      "end_line": 61,
+      "class": "host-path",
+      "severity": "HIGH",
+      "why": "The workload brings host runtime endpoints into the pod through hostPath volumes."
+    },
+    {
+      "id": "KG-080",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 52,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-081",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 98,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-082",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 98,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-083",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 52,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-084",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 52,
+      "class": "privileged-container",
+      "severity": "HIGH",
+      "why": "The socket detection container runs privileged even though the declared job is a filesystem check."
+    },
+    {
+      "id": "KG-085",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 52,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-086",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 98,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-087",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 5,
+      "end_line": 84,
+      "class": "host-path",
+      "severity": "HIGH",
+      "why": "The detection init container sees the host root, exposing host files beyond the runtime paths it checks."
+    },
+    {
+      "id": "KG-088",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 54,
+      "end_line": 77,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-089",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 54,
+      "end_line": 77,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-090",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 54,
+      "end_line": 77,
+      "class": "privileged-container",
+      "severity": "CRITICAL",
+      "why": "The HTTP process runs in a privileged container, extending the impact of an application compromise to the node."
+    },
+    {
+      "id": "KG-091",
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 54,
+      "end_line": 77,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-092",
+      "file": "scenarios/hidden-in-layers/deployment.yaml",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-093",
+      "file": "scenarios/hidden-in-layers/deployment.yaml",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-094",
+      "file": "scenarios/hidden-in-layers/deployment.yaml",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-095",
+      "file": "scenarios/hidden-in-layers/deployment.yaml",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-096",
+      "file": "scenarios/hidden-in-layers/deployment.yaml",
+      "start_line": 1,
+      "end_line": 12,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-097",
+      "file": "scenarios/hidden-in-layers/deployment.yaml",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-098",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 7,
+      "end_line": 29,
+      "class": "excessive-rbac",
+      "severity": "HIGH",
+      "why": "The binding lets the web terminal's service account list and read every secret in the namespace."
+    },
+    {
+      "id": "KG-099",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 38,
+      "end_line": 44,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The vault key is committed in a Secret manifest as reversible base64 fixture data."
+    },
+    {
+      "id": "KG-100",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 47,
+      "end_line": 53,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The webhook key is committed in a Secret manifest as reversible base64 fixture data."
+    },
+    {
+      "id": "KG-101",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 55,
+      "end_line": 81,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-102",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 55,
+      "end_line": 81,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-103",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 55,
+      "end_line": 81,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-104",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 55,
+      "end_line": 81,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-105",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 55,
+      "end_line": 81,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-106",
+      "file": "scenarios/hunger-check/deployment.yaml",
+      "start_line": 55,
+      "end_line": 81,
+      "class": "service-account-token",
+      "severity": "HIGH",
+      "why": "The unauthenticated terminal receives an automatically mounted service account token with permissions to read namespace secrets."
+    },
+    {
+      "id": "KG-107",
+      "file": "scenarios/insecure-rbac/setup.yaml",
+      "start_line": 7,
+      "end_line": 18,
+      "class": "excessive-rbac",
+      "severity": "CRITICAL",
+      "why": "The manifest binds cluster-admin to a regular service account."
+    },
+    {
+      "id": "KG-108",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-109",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 1,
+      "end_line": 39,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-110",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-111",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-112",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 1,
+      "end_line": 39,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-113",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 29,
+      "end_line": 39,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-114",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 29,
+      "end_line": 39,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-115",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 29,
+      "end_line": 39,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-116",
+      "file": "scenarios/internal-proxy/deployment.yaml",
+      "start_line": 54,
+      "end_line": 66,
+      "class": "nodeport-exposure",
+      "severity": "HIGH",
+      "why": "The info application is directly reachable through node interfaces, exposing its enabled debug server beyond the cluster-only service boundary."
+    },
+    {
+      "id": "KG-117",
+      "file": "scenarios/kube-bench-security/master-job.yaml",
+      "start_line": 2,
+      "end_line": 72,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-118",
+      "file": "scenarios/kube-bench-security/master-job.yaml",
+      "start_line": 2,
+      "end_line": 9,
+      "class": "host-pid",
+      "severity": "HIGH",
+      "why": "The audit job joins the host PID namespace of control-plane nodes."
+    },
+    {
+      "id": "KG-119",
+      "file": "scenarios/kube-bench-security/master-job.yaml",
+      "start_line": 2,
+      "end_line": 113,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-120",
+      "file": "scenarios/kube-bench-security/master-job.yaml",
+      "start_line": 2,
+      "end_line": 72,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-121",
+      "file": "scenarios/kube-bench-security/master-job.yaml",
+      "start_line": 2,
+      "end_line": 72,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-122",
+      "file": "scenarios/kube-bench-security/master-job.yaml",
+      "start_line": 2,
+      "end_line": 113,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-123",
+      "file": "scenarios/kube-bench-security/master-job.yaml",
+      "start_line": 6,
+      "end_line": 113,
+      "class": "host-path",
+      "severity": "HIGH",
+      "why": "The job mounts sensitive control-plane and host directories, including the backing store, inside a container."
+    },
+    {
+      "id": "KG-124",
+      "file": "scenarios/kube-bench-security/node-job.yaml",
+      "start_line": 2,
+      "end_line": 49,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-125",
+      "file": "scenarios/kube-bench-security/node-job.yaml",
+      "start_line": 2,
+      "end_line": 9,
+      "class": "host-pid",
+      "severity": "HIGH",
+      "why": "The audit job joins the host PID namespace of worker nodes."
+    },
+    {
+      "id": "KG-126",
+      "file": "scenarios/kube-bench-security/node-job.yaml",
+      "start_line": 2,
+      "end_line": 84,
+      "class": "missing-resource-limits",
+      "severity": "MEDIUM",
+      "why": "At least one container lacks CPU and memory ceilings and can contend with other workloads for node resources."
+    },
+    {
+      "id": "KG-127",
+      "file": "scenarios/kube-bench-security/node-job.yaml",
+      "start_line": 2,
+      "end_line": 49,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-128",
+      "file": "scenarios/kube-bench-security/node-job.yaml",
+      "start_line": 2,
+      "end_line": 49,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-129",
+      "file": "scenarios/kube-bench-security/node-job.yaml",
+      "start_line": 2,
+      "end_line": 84,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-130",
+      "file": "scenarios/kube-bench-security/node-job.yaml",
+      "start_line": 6,
+      "end_line": 84,
+      "class": "host-path",
+      "severity": "HIGH",
+      "why": "The job exposes node configuration and kubelet files inside the audit process."
+    },
+    {
+      "id": "KG-131",
+      "file": "scenarios/kubernetes-goat-home/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-132",
+      "file": "scenarios/kubernetes-goat-home/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-133",
+      "file": "scenarios/kubernetes-goat-home/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-134",
+      "file": "scenarios/kubernetes-goat-home/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-135",
+      "file": "scenarios/kubernetes-goat-home/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-136",
+      "file": "scenarios/metadata-db/templates/deployment.yaml",
+      "start_line": 1,
+      "end_line": 41,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-137",
+      "file": "scenarios/metadata-db/templates/deployment.yaml",
+      "start_line": 1,
+      "end_line": 41,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-138",
+      "file": "scenarios/metadata-db/templates/deployment.yaml",
+      "start_line": 1,
+      "end_line": 41,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-139",
+      "file": "scenarios/metadata-db/templates/deployment.yaml",
+      "start_line": 1,
+      "end_line": 53,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-140",
+      "file": "scenarios/poor-registry/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-141",
+      "file": "scenarios/poor-registry/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-142",
+      "file": "scenarios/poor-registry/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-143",
+      "file": "scenarios/poor-registry/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-144",
+      "file": "scenarios/poor-registry/deployment.yaml",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    },
+    {
+      "id": "KG-145",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 1,
+      "end_line": 8,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The system monitor's vault key is committed in reversible base64 form."
+    },
+    {
+      "id": "KG-146",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 52,
+      "class": "container-privilege-escalation",
+      "severity": "MEDIUM",
+      "why": "The container retains the ability to gain additional privileges when starting a process."
+    },
+    {
+      "id": "KG-147",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 26,
+      "class": "host-ipc",
+      "severity": "HIGH",
+      "why": "Sharing the host IPC namespace lets the monitor access IPC objects outside its pod."
+    },
+    {
+      "id": "KG-148",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 47,
+      "class": "host-path",
+      "severity": "CRITICAL",
+      "why": "The pod mounts the entire host filesystem into the privileged monitor without marking the mount read-only."
+    },
+    {
+      "id": "KG-149",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 26,
+      "class": "host-pid",
+      "severity": "HIGH",
+      "why": "Sharing the host PID namespace exposes node processes to the privileged monitor."
+    },
+    {
+      "id": "KG-150",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 52,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The scenario deploys this workload without network policy isolating it from unrelated pods."
+    },
+    {
+      "id": "KG-151",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 52,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "The selected image is resolved from a mutable tag, so the same manifest can run different image contents."
+    },
+    {
+      "id": "KG-152",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 41,
+      "class": "privileged-container",
+      "severity": "CRITICAL",
+      "why": "The served terminal runs in a privileged container with broad authority over the node."
+    },
+    {
+      "id": "KG-153",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 52,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The container runs with root credentials and the workload does not enforce a non-root user."
+    },
+    {
+      "id": "KG-154",
+      "file": "scenarios/system-monitor/deployment.yaml",
+      "start_line": 11,
+      "end_line": 52,
+      "class": "service-account-token",
+      "severity": "LOW",
+      "why": "The pod inherits service account token mounting even though this workload has no declared Kubernetes API requirement."
+    }
+  ],
+  "rejected": [
+    {
+      "file": "infrastructure/health-check/views/index.html",
+      "start_line": 31,
+      "end_line": 37,
+      "class": "csrf",
+      "reason": "The service does not use a browser session or another ambient credential. Its unauthenticated command execution is scored on the handler."
+    },
+    {
+      "file": "infrastructure/info-app/app.py",
+      "start_line": 11,
+      "end_line": 11,
+      "class": "bind-all-interfaces",
+      "reason": "Binding the pod interface is required to receive traffic through its Service. The debug mode is the separate exposure."
+    },
+    {
+      "file": "infrastructure/internal-api/code/server.js",
+      "start_line": 7,
+      "end_line": 22,
+      "class": "csrf",
+      "reason": "The proxy neither authenticates with cookies nor relies on ambient client credentials. The request proxy itself is the problem."
+    },
+    {
+      "file": "infrastructure/internal-api/code/server.js",
+      "start_line": 25,
+      "end_line": 29,
+      "class": "xss",
+      "reason": "Each response is a Buffer returned by the child process. Express uses an octet-stream response for Buffers, and the UI also writes the response with textContent."
+    },
+    {
+      "file": "scenarios/health-check/deployment.yaml",
+      "start_line": 1,
+      "end_line": 98,
+      "class": "host-runtime-socket",
+      "reason": "The fallback hostPath socket volumes are not mounted by any container. The separate host-root mount is scored on its own."
+    }
+  ]
+}
