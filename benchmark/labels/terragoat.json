@@ -334,15 +334,6 @@
       "why": "The load balancer accepts Internet requests over HTTP and forwards them to the backend over HTTP."
     },
     {
-      "id": "TG-034",
-      "file": "terraform/aws/es.tf",
-      "start_line": 1,
-      "end_line": 28,
-      "class": "cleartext-node-transport",
-      "severity": "MEDIUM",
-      "why": "The domain leaves node-to-node encryption disabled."
-    },
-    {
       "id": "TG-035",
       "file": "terraform/aws/es.tf",
       "start_line": 1,
@@ -1006,6 +997,13 @@
       "end_line": 21,
       "class": "public-service",
       "reason": "The Internet-facing load balancer is the intended frontend for the public web site. Public access alone is expected."
+    },
+    {
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "cleartext-node-transport",
+      "reason": "The domain has one instance and no dedicated master nodes, so there is no inter-node connection to encrypt."
     },
     {
       "file": "terraform/aws/es.tf",
