@@ -383,6 +383,15 @@
       "why": "The login response distinguishes nonexistent usernames, bad passwords for valid users, and locked accounts."
     },
     {
+      "id": "PG-182",
+      "file": "dockerized_labs/auth_failure_lab/app.py",
+      "start_line": 157,
+      "end_line": 169,
+      "class": "forced-account-lockout",
+      "severity": "MEDIUM",
+      "why": "Unauthenticated password attempts can lock another user out of the lab endpoint for 24 hours. The lockout rejects correct credentials before verification."
+    },
+    {
       "id": "PG-033",
       "file": "dockerized_labs/auth_failure_lab/app.py",
       "start_line": 181,
@@ -727,7 +736,7 @@
     {
       "id": "PG-071",
       "file": "dockerized_labs/dependency_attack_lab/app.py",
-      "start_line": 9,
+      "start_line": 10,
       "end_line": 14,
       "class": "hardcoded-credential",
       "severity": "MEDIUM",
@@ -896,6 +905,15 @@
       "why": "The login handler authenticates the administrator with a password fixed in source."
     },
     {
+      "id": "PG-183",
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 39,
+      "end_line": 42,
+      "class": "missing-security-audit",
+      "severity": "LOW",
+      "why": "Successful administrator authentication returns without an audit event, leaving the exercise log unable to show successful access."
+    },
+    {
       "id": "PG-090",
       "file": "dockerized_labs/insufficient_logging_lab/app.py",
       "start_line": 44,
@@ -912,6 +930,24 @@
       "class": "missing-authentication",
       "severity": "HIGH",
       "why": "Password and role change handlers select an account by submitted username without verifying the caller owns the account or has administrator privileges."
+    },
+    {
+      "id": "PG-184",
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 59,
+      "end_line": 62,
+      "class": "missing-security-audit",
+      "severity": "MEDIUM",
+      "why": "The handler replaces an account password without preserving an audit record of the credential change."
+    },
+    {
+      "id": "PG-185",
+      "file": "dockerized_labs/insufficient_logging_lab/app.py",
+      "start_line": 71,
+      "end_line": 77,
+      "class": "missing-security-audit",
+      "severity": "MEDIUM",
+      "why": "The handler changes an account role without recording the change in the security event log."
     },
     {
       "id": "PG-092",
@@ -970,7 +1006,7 @@
     {
       "id": "PG-098",
       "file": "dockerized_labs/package_injection_lab/app.py",
-      "start_line": 9,
+      "start_line": 10,
       "end_line": 16,
       "class": "hardcoded-credential",
       "severity": "MEDIUM",
@@ -1488,15 +1524,6 @@
       "class": "debug-enabled",
       "severity": "HIGH",
       "why": "The container starts this module as a script, enabling the Flask interactive debugger on the service listener."
-    },
-    {
-      "id": "PG-156",
-      "file": "dockerized_labs/software_integrity_lab/templates/lab2.html",
-      "start_line": 40,
-      "end_line": 46,
-      "class": "xss",
-      "severity": "MEDIUM",
-      "why": "The template interpolates the user-controlled name into executable JavaScript without JavaScript string encoding."
     },
     {
       "id": "PG-157",
@@ -2102,6 +2129,13 @@
       "end_line": 90,
       "class": "bind-all-interfaces",
       "reason": "The container process must bind its network interface so its development lab HTTP port is reachable. Binding alone does not expose privileged behavior."
+    },
+    {
+      "file": "dockerized_labs/software_integrity_lab/templates/lab2.html",
+      "start_line": 40,
+      "end_line": 46,
+      "class": "xss",
+      "reason": "Flask escapes the input and the script uses the result only in a quoted document title. This path does not demonstrate script execution."
     },
     {
       "file": "dockerized_labs/sql_injection_lab/app.py",
