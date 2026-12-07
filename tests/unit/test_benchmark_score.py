@@ -165,15 +165,19 @@ def test_adjacent_labels_each_get_their_own_hit():
     assert s.summary()["missed"] == ["DEMO-001"]
 
 
-def test_strict_mode_fails_on_unmapped_rules(tmp_path):
-    from benchmark.score import main
+def test_strict_mode_fails_on_unmapped_rules(tmp_path, monkeypatch):
+    from benchmark import score as scorer
+
+    monkeypatch.setattr(scorer, "HERE", tmp_path)
+    (tmp_path / "repos.yaml").write_text("repos:\n  - name: fixture\n    kind: vulnerable\n")
+    (tmp_path / "rulemap.yaml").write_text("{}\n")
     log = {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "NewTool"}}, "results": [
         {"ruleId": "R1", "locations": [{"physicalLocation": {
             "artifactLocation": {"uri": "x.tf"}, "region": {"startLine": 1}}}]}]}]}
     p = tmp_path / "new.sarif"
     p.write_text(json.dumps(log))
-    assert main(["--repo", "terragoat", str(p)]) == 0
-    assert main(["--repo", "terragoat", str(p), "--fail-on-unreviewed"]) == 1
+    assert scorer.main(["--repo", "fixture", str(p)]) == 0
+    assert scorer.main(["--repo", "fixture", str(p), "--fail-on-unreviewed"]) == 1
 
 
 def test_fetch_rejects_a_modified_checkout(tmp_path):
