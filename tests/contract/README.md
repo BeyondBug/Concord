@@ -44,4 +44,5 @@ fixtures. Omit artifact hints from the webhook so the assertions check the scan
 output. Configure an isolated GitHub integration for the two-approval fixture
 and point the issue list URL at that same repository. The list must include open
 and closed issues and return each issue number, title and body. Issues created
-for the fixture should include the finding ID in their title or body.
+for the fixture should include the finding ID in their title or body. The
+suite expects the winning approval to create one observable issue in this setup.

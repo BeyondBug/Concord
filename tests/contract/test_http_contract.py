@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -177,9 +178,11 @@ def observed_issues(finding_id):
         timeout=15,
     ).raise_for_status()
     assert "next" not in response.links, "Use a dedicated, small issue fixture"
+    id_chars = r"[A-Za-z0-9._:-]"
+    exact_id = re.compile(rf"(?<!{id_chars}){re.escape(finding_id)}(?!{id_chars})")
     return [
         issue["number"] for issue in response.json()
-        if finding_id in (issue.get("title", "") + (issue.get("body") or ""))
+        if any(exact_id.search(issue.get(field) or "") for field in ("title", "body"))
     ]
 
 
@@ -195,7 +198,8 @@ def test_two_approvals_finalize_once(api, cases):
     approved = next(response.json() for response in responses if response.status_code == 200)
     assert_finalized(api, finding_id, "human_approved")
     assert not approved.get("github_error")
-    assert len(observed_issues(finding_id)) <= 1
+    issues = observed_issues(finding_id)
+    assert len(issues) == 1, f"Expected one observable issue for {finding_id}, found {issues}"
 
 
 def test_approve_and_reject_finalize_once(api, cases):
