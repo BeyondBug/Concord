@@ -18,6 +18,18 @@ concurrency:
 jobs:
   go:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,7 +44,20 @@ jobs:
         run: go build ./...
 
       - name: Test
-        run: go test ./...
+        env:
+          CONCORD_TEST_POSTGRES_DSN: postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable
+        run: go test -count=1 ./...
+
+      - name: Check generated sqlc queries
+        run: |
+          sqlc_dir=$(mktemp -d)
+          curl --fail --silent --show-error --location --output "$sqlc_dir/sqlc.tar.gz" \
+            https://github.com/sqlc-dev/sqlc/releases/download/v1.31.1/sqlc_1.31.1_linux_amd64.tar.gz
+          printf '%s  %s\n' '497ae4fcdfa64c5b0c311ffe4c2bd991e43991e82e5367792ed78bc2dca27354' "$sqlc_dir/sqlc.tar.gz" | sha256sum --check
+          tar -xzf "$sqlc_dir/sqlc.tar.gz" -C "$sqlc_dir" sqlc
+          "$sqlc_dir/sqlc" generate
+          git diff --exit-code -- internal/store/db
+          test -z "$(git status --porcelain --untracked-files=all -- internal/store/db)"
 
   test:
     runs-on: ubuntu-latest
