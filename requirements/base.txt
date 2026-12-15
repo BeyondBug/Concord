@@ -1,5 +1,5 @@
-fastapi>=0.165.0
-uvicorn[standard]>=0.55.0
+fastapi>=0.168.0
+uvicorn[standard]>=0.56.0
 pydantic>=2.14.4
 pyyaml>=6.0.4
 httpx>=0.29.0
@@ -8,4 +8,4 @@ redis>=8.2.0
 python-dotenv>=1.2.4
 typer[all]>=0.29.3
 rich>=15.0.0
-psycopg[binary,pool]>=3.3.9
+psycopg[binary,pool]>=3.3.10
