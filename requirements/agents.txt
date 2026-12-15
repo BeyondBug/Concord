@@ -1,5 +1,5 @@
 -r base.txt
 
 mcp>=1.0
-anthropic>=2.14.0
-openai>=3.60.0
+anthropic>=2.20.0
+openai>=3.68.0
