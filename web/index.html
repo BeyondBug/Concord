@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concord</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.5 system-ui,sans-serif; background: #101619; color: #e9f0ee; --line: #303d43; --muted: #a9b9bf; --accent: #88e4c6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { border-bottom: 1px solid var(--line); background: #151e22; }
+    header > div, main { width: min(1180px, 100% - 3rem); margin: auto; }
+    header > div, .toolbar, nav, form { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+    header > div { min-height: 4rem; justify-content: space-between; }
+    strong { font-size: 1.2rem; letter-spacing: .025em; }
+    h1 { font-size: clamp(1.7rem,4vw,2.6rem); margin: 1.6rem 0 .8rem; letter-spacing: -.035em; }
+    h2 { font-size: 1.2rem; margin: 0 0 .6rem; }
+    p { margin: .4rem 0; }
+    nav { border-bottom: 1px solid var(--line); gap: 1.25rem; }
+    button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); background: #172126; border-radius: .4rem; padding: .5rem .75rem; }
+    button { cursor: pointer; }
+    button:hover, button:focus-visible, input:focus-visible, select:focus-visible { border-color: var(--accent); }
+    nav button { border: 0; border-radius: 0; background: transparent; padding: .8rem .1rem; color: var(--muted); }
+    nav button[aria-pressed=true] { border-bottom: 2px solid var(--accent); color: var(--accent); }
+    .toolbar { margin: 1rem 0; }
+    #summary { margin: 1rem 0; font-weight: 500; color: var(--accent); }
+    #service, .muted { color: var(--muted); }
+    #status:not(:empty) { margin: .75rem 0; padding: .6rem; border-left: 3px solid var(--accent); }
+    .table { overflow: auto; border: 1px solid var(--line); border-radius: .5rem; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: .75rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #172126; color: var(--muted); font-size: .875rem; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td button { padding: .2rem .4rem; color: var(--accent); }
+    #detail { margin: 1.25rem 0 2rem; padding: 1rem; border: 1px solid var(--line); border-radius: .5rem; }
+    #detail ol { padding-left: 1.4rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { header > div, main { width: calc(100% - 1.5rem); } th, td { padding: .5rem; } }
+  </style>
+</head>
+<body>
+  <header><div><strong>Concord</strong><span id="service" role="status">Connecting</span></div></header>
+  <main>
+    <h1>Security dashboard</h1>
+    <form id="credentials" hidden>
+      <label for="credential-type">Credential type</label>
+      <select id="credential-type">
+        <option value="key">API key</option>
+        <option value="oidc">OIDC access token</option>
+      </select>
+      <label for="credential">Credential</label>
+      <input id="credential" type="password" autocomplete="off" required>
+      <button>Connect</button>
+    </form>
+    <nav aria-label="Dashboard views">
+      <button type="button" data-view="findings" aria-pressed="true">Findings</button>
+      <button type="button" data-view="incidents" aria-pressed="false">Incidents</button>
+      <button type="button" data-view="audit" aria-pressed="false">Audit log</button>
+      <button type="button" data-view="agents" aria-pressed="false">Agents</button>
+    </nav>
+    <p id="summary"></p>
+    <div id="filters" class="toolbar">
+      <label for="severity">Severity</label>
+      <select id="severity">
+        <option value="">All severities</option>
+        <option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option><option>INFORMATIONAL</option>
+      </select>
+      <label for="path">Path</label>
+      <select id="path">
+        <option value="">All paths</option><option value="fast_path">Fast path</option><option value="ai_path">Escalated</option>
+      </select>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="results" class="table" hidden></div>
+    <section id="detail" aria-label="Finding detail" hidden></section>
+  </main>
+  <script>
+    const byID = id => document.getElementById(id);
+    const routes = {findings: '/findings/', incidents: '/findings/incidents', audit: '/audit/', agents: '/agents/'};
+    let credential = '';
+    let credentialType = 'key';
+    let view = 'findings';
+    let loadSequence = 0;
+    let detailSequence = 0;
+
+    async function request(route) {
+      const headers = {};
+      if (credential && credentialType === 'key') headers['X-API-Key'] = credential;
+      if (credential && credentialType === 'oidc') headers.Authorization = 'Bearer ' + credential;
+      const response = await fetch(route, {headers, cache: 'no-store', redirect: 'error'});
+      if (response.status === 401) {
+        byID('credentials').hidden = false;
+        throw new Error('Enter a valid credential to view Concord data.');
+      }
+      if (response.status === 403) throw new Error('This credential needs at least the viewer role.');
+      if (!response.ok) throw new Error('Could not load Concord data. Try again.');
+      return response.json();
+    }
+
+    function element(tag, value) {
+      const node = document.createElement(tag);
+      if (value !== undefined && value !== null) node.textContent = String(value);
+      return node;
+    }
+
+    function table(columns, rows) {
+      const output = element('table');
+      const headings = output.createTHead().insertRow();
+      for (const column of columns) headings.append(element('th', column));
+      const body = output.createTBody();
+      for (const values of rows) {
+        const row = body.insertRow();
+        for (const value of values) {
+          const cell = row.insertCell();
+          if (value instanceof Node) cell.append(value);
+          else cell.textContent = value ?? '–';
+        }
+      }
+      return output;
+    }
+
+    function findingButton(id) {
+      const button = element('button', id);
+      button.type = 'button';
+      button.addEventListener('click', () => showDetail(id));
+      return button;
+    }
+
+    const renderers = {
+      findings: data => [
+        data.stats.total + ' total · ' + data.stats.fast + ' fast path · ' + data.stats.tiebreaks + ' awaiting review',
+        ['Finding', 'Severity', 'Artifact', 'Repository', 'Path'],
+        data.findings.map(f => [findingButton(f.id), f.severity, f.artifact, f.repo, f.path]),
+      ],
+      incidents: data => [
+        '', ['Artifact', 'Findings', 'Highest severity', 'Awaiting review', 'Last seen'],
+        data.incidents.map(i => [i.artifact, i.count, i.max_severity, i.unresolved, i.last_seen]),
+      ],
+      audit: data => [
+        '', ['Finding', 'Decision', 'Agent', 'Time'],
+        data.entries.map(e => [e.finding_id, e.reason, e.agent, e.timestamp]),
+      ],
+      agents: data => [
+        data.active + ' active · ' + data.blocked + ' blocked',
+        ['Agent', 'Backend', 'Status', 'Detail'],
+        data.agents.map(a => [a.domain, a.backing, a.status, a.detail]),
+      ],
+    };
+
+    async function load() {
+      const sequence = ++loadSequence;
+      ++detailSequence;
+      byID('detail').hidden = true;
+      byID('results').hidden = true;
+      byID('summary').textContent = '';
+      byID('filters').hidden = view !== 'findings';
+      byID('status').textContent = 'Loading…';
+      const selected = view;
+      const url = new URL(routes[selected], location.origin);
+      for (const filter of ['severity', 'path']) {
+        if (selected === 'findings' && byID(filter).value) url.searchParams.set(filter, byID(filter).value);
+      }
+      try {
+        const data = await request(url);
+        if (sequence !== loadSequence) return;
+        const [summary, columns, rows] = renderers[selected](data);
+        byID('summary').textContent = summary;
+        byID('status').textContent = rows.length ? '' : 'No ' + (selected === 'audit' ? 'audit entries' : selected) + ' to show.';
+        if (rows.length) {
+          byID('results').replaceChildren(table(columns, rows));
+          byID('results').hidden = false;
+        }
+      } catch (error) {
+        if (sequence === loadSequence) byID('status').textContent = error.message;
+      }
+    }
+
+    async function showDetail(id) {
+      const sequence = ++detailSequence;
+      const panel = byID('detail');
+      panel.hidden = false;
+      panel.replaceChildren(element('p', 'Loading finding…'));
+      try {
+        const data = await request('/findings/' + encodeURIComponent(id) + '/detail');
+        if (sequence !== detailSequence) return;
+        const finding = data.finding;
+        const timeline = element('ol');
+        for (const entry of data.timeline) timeline.append(element('li', entry.timestamp + ' · ' + entry.reason));
+        const dismiss = element('button', 'Close detail');
+        dismiss.type = 'button';
+        dismiss.addEventListener('click', () => { ++detailSequence; panel.hidden = true; });
+        panel.replaceChildren(
+          element('h2', finding.id),
+          element('p', finding.severity + ' · ' + finding.artifact),
+          dismiss,
+          element('h3', 'Audit timeline'),
+          timeline.childElementCount ? timeline : element('p', 'No audit entries for this finding.')
+        );
+        dismiss.focus();
+      } catch (error) {
+        if (sequence === detailSequence) panel.replaceChildren(element('p', error.message));
+      }
+    }
+
+    document.querySelectorAll('[data-view]').forEach(button => {
+      button.addEventListener('click', () => {
+        view = button.dataset.view;
+        document.querySelectorAll('[data-view]').forEach(tab => tab.setAttribute('aria-pressed', tab === button));
+        load();
+      });
+    });
+    for (const filter of ['severity', 'path']) byID(filter).addEventListener('change', load);
+    byID('credentials').addEventListener('submit', event => {
+      event.preventDefault();
+      credential = byID('credential').value.trim();
+      credentialType = byID('credential-type').value;
+      byID('credential').value = '';
+      load();
+    });
+
+    request('/health').then(health => {
+      byID('service').textContent = 'Online · ' + health.version;
+      byID('credentials').hidden = !health.auth_enforced;
+      if (health.auth_enforced) byID('status').textContent = 'Enter an API key or OIDC access token to view Concord data.';
+      else load();
+    }).catch(() => { byID('service').textContent = 'Unavailable'; });
+  </script>
+</body>
+</html>

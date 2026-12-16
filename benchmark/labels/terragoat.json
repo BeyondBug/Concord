@@ -1,0 +1,1562 @@
+{
+  "repo": "terragoat",
+  "scope": [
+    ".github/workflows/build.yaml",
+    ".github/workflows/pull_request.yaml",
+    ".github/workflows/semgrep.yml",
+    "terraform/alicloud/bucket.tf",
+    "terraform/aws/consts.tf",
+    "terraform/aws/db-app.tf",
+    "terraform/aws/ec2.tf",
+    "terraform/aws/ecr.tf",
+    "terraform/aws/eks.tf",
+    "terraform/aws/elb.tf",
+    "terraform/aws/es.tf",
+    "terraform/aws/iam.tf",
+    "terraform/aws/lambda.tf",
+    "terraform/aws/neptune.tf",
+    "terraform/aws/providers.tf",
+    "terraform/aws/rds.tf",
+    "terraform/aws/resources/Dockerfile",
+    "terraform/aws/s3.tf",
+    "terraform/azure/aks.tf",
+    "terraform/azure/app_service.tf",
+    "terraform/azure/instance.tf",
+    "terraform/azure/key_vault.tf",
+    "terraform/azure/mssql.tf",
+    "terraform/azure/networking.tf",
+    "terraform/azure/roles.tf",
+    "terraform/azure/sql.tf",
+    "terraform/azure/storage.tf",
+    "terraform/gcp/big_data.tf",
+    "terraform/gcp/gcs.tf",
+    "terraform/gcp/gke.tf",
+    "terraform/gcp/instances.tf",
+    "terraform/gcp/networks.tf",
+    "terraform/oracle/bucket.tf"
+  ],
+  "findings": [
+    {
+      "id": "TG-001",
+      "file": ".github/workflows/build.yaml",
+      "start_line": 10,
+      "end_line": 10,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "Checkout runs from a mutable version tag in a workflow that pushes commits and tags."
+    },
+    {
+      "id": "TG-002",
+      "file": ".github/workflows/build.yaml",
+      "start_line": 15,
+      "end_line": 15,
+      "class": "unpinned-action",
+      "severity": "HIGH",
+      "why": "The third-party tagging action runs from a mutable branch in a workflow with repository write access."
+    },
+    {
+      "id": "TG-003",
+      "file": ".github/workflows/build.yaml",
+      "start_line": 17,
+      "end_line": 17,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The Python setup action runs from a mutable version tag in the repository release job."
+    },
+    {
+      "id": "TG-004",
+      "file": ".github/workflows/pull_request.yaml",
+      "start_line": 10,
+      "end_line": 10,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The pull request job runs Checkout from a mutable tag."
+    },
+    {
+      "id": "TG-005",
+      "file": ".github/workflows/pull_request.yaml",
+      "start_line": 14,
+      "end_line": 14,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "The Checkov action runs from the mutable upstream default branch."
+    },
+    {
+      "id": "TG-006",
+      "file": ".github/workflows/semgrep.yml",
+      "start_line": 13,
+      "end_line": 13,
+      "class": "unpinned-action",
+      "severity": "MEDIUM",
+      "why": "Checkout runs from a mutable version tag in the workflow that publishes scan results."
+    },
+    {
+      "id": "TG-007",
+      "file": ".github/workflows/semgrep.yml",
+      "start_line": 14,
+      "end_line": 14,
+      "class": "unpinned-action",
+      "severity": "HIGH",
+      "why": "The Semgrep action runs from a mutable tag and receives the scan publishing token."
+    },
+    {
+      "id": "TG-008",
+      "file": "terraform/alicloud/bucket.tf",
+      "start_line": 1,
+      "end_line": 18,
+      "class": "missing-at-rest-encryption",
+      "severity": "MEDIUM",
+      "why": "The legacy OSS bucket declares no server-side encryption configuration."
+    },
+    {
+      "id": "TG-009",
+      "file": "terraform/alicloud/bucket.tf",
+      "start_line": 1,
+      "end_line": 7,
+      "class": "public-bucket",
+      "severity": "HIGH",
+      "why": "The bucket ACL grants anonymous read and write permissions over its objects."
+    },
+    {
+      "id": "TG-010",
+      "file": "terraform/aws/consts.tf",
+      "start_line": 39,
+      "end_line": 43,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The repository supplies a fixed default for the database password variable consumed by the AWS fixture."
+    },
+    {
+      "id": "TG-011",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 1,
+      "end_line": 22,
+      "class": "cleartext-transport",
+      "severity": "MEDIUM",
+      "why": "The MySQL instance uses a parameter group that does not require encrypted connections."
+    },
+    {
+      "id": "TG-012",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 1,
+      "end_line": 22,
+      "class": "missing-at-rest-encryption",
+      "severity": "MEDIUM",
+      "why": "The MySQL instance explicitly disables storage encryption."
+    },
+    {
+      "id": "TG-013",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 136,
+      "end_line": 143,
+      "class": "overbroad-private-ingress",
+      "severity": "MEDIUM",
+      "why": "The database accepts MySQL from the entire VPC although the EC2 web application is its only declared client."
+    },
+    {
+      "id": "TG-014",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 145,
+      "end_line": 152,
+      "class": "unrestricted-egress",
+      "severity": "MEDIUM",
+      "why": "The RDS security group allows every outbound protocol to any IPv4 destination."
+    },
+    {
+      "id": "TG-015",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 206,
+      "end_line": 225,
+      "class": "overbroad-iam",
+      "severity": "HIGH",
+      "why": "The instance role grants all S3, EC2, and RDS actions on every resource to an Internet-facing web server."
+    },
+    {
+      "id": "TG-016",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 243,
+      "end_line": 252,
+      "class": "imdsv1-enabled",
+      "severity": "MEDIUM",
+      "why": "The public web application instance does not require IMDS session tokens in its EC2 configuration."
+    },
+    {
+      "id": "TG-017",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 243,
+      "end_line": 252,
+      "class": "missing-at-rest-encryption",
+      "severity": "MEDIUM",
+      "why": "The application instance leaves root device encryption to the account default."
+    },
+    {
+      "id": "TG-018",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 252,
+      "end_line": 270,
+      "class": "credential-exposure",
+      "severity": "HIGH",
+      "why": "Terraform interpolates the database password into plain EC2 user data and a PHP configuration file."
+    },
+    {
+      "id": "TG-019",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 273,
+      "end_line": 335,
+      "class": "missing-authentication",
+      "severity": "HIGH",
+      "why": "The public application's generated index both lists employee information and accepts inserts without authenticating callers."
+    },
+    {
+      "id": "TG-020",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 280,
+      "end_line": 282,
+      "class": "cleartext-client",
+      "severity": "MEDIUM",
+      "why": "The PHP client opens a database connection without requesting TLS or verifying the database certificate."
+    },
+    {
+      "id": "TG-021",
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 282,
+      "end_line": 282,
+      "class": "error-disclosure",
+      "severity": "LOW",
+      "why": "A failed database connection returns the driver error to the caller of the public application."
+    },
+    {
+      "id": "TG-022",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 1,
+      "end_line": 19,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The startup script embeds an AWS credential pair in source and EC2 user data. The strings are training examples."
+    },
+    {
+      "id": "TG-023",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 1,
+      "end_line": 32,
+      "class": "imdsv1-enabled",
+      "severity": "MEDIUM",
+      "why": "The instance leaves the metadata token requirement unspecified, allowing IMDSv1 under the permissive account default."
+    },
+    {
+      "id": "TG-024",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 1,
+      "end_line": 32,
+      "class": "missing-at-rest-encryption",
+      "severity": "MEDIUM",
+      "why": "The web instance does not enable encryption on its root block device and relies on account defaults."
+    },
+    {
+      "id": "TG-025",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 34,
+      "end_line": 51,
+      "class": "missing-at-rest-encryption",
+      "severity": "MEDIUM",
+      "why": "The data volume leaves the encryption setting unset and relies on the regional account default."
+    },
+    {
+      "id": "TG-026",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 53,
+      "end_line": 69,
+      "class": "missing-at-rest-encryption",
+      "severity": "MEDIUM",
+      "why": "The snapshot takes its encryption status from the data volume, which leaves encryption to the account default."
+    },
+    {
+      "id": "TG-027",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 77,
+      "end_line": 96,
+      "class": "unrestricted-admin-ingress",
+      "severity": "HIGH",
+      "why": "The security group attached to the web instance allows SSH from every IPv4 address."
+    },
+    {
+      "id": "TG-028",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 77,
+      "end_line": 103,
+      "class": "unrestricted-egress",
+      "severity": "MEDIUM",
+      "why": "The web security group allows every outbound protocol to every IPv4 destination."
+    },
+    {
+      "id": "TG-029",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 135,
+      "end_line": 139,
+      "class": "default-public-ip",
+      "severity": "MEDIUM",
+      "why": "The first web subnet automatically gives new instances a public address and uses the internet gateway route table."
+    },
+    {
+      "id": "TG-030",
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 155,
+      "end_line": 159,
+      "class": "default-public-ip",
+      "severity": "MEDIUM",
+      "why": "The second web subnet also gives new instances a public address and uses the internet gateway route table."
+    },
+    {
+      "id": "TG-031",
+      "file": "terraform/aws/ecr.tf",
+      "start_line": 1,
+      "end_line": 4,
+      "class": "mutable-image-tag",
+      "severity": "MEDIUM",
+      "why": "Pushing another image under an existing tag can change what workloads pull without any deployment manifest change."
+    },
+    {
+      "id": "TG-032",
+      "file": "terraform/aws/eks.tf",
+      "start_line": 118,
+      "end_line": 125,
+      "class": "public-control-plane",
+      "severity": "HIGH",
+      "why": "The cluster enables the private API endpoint and leaves the public endpoint enabled without a source CIDR restriction."
+    },
+    {
+      "id": "TG-033",
+      "file": "terraform/aws/elb.tf",
+      "start_line": 2,
+      "end_line": 21,
+      "class": "cleartext-transport",
+      "severity": "MEDIUM",
+      "why": "The load balancer accepts Internet requests over HTTP and forwards them to the backend over HTTP."
+    },
+    {
+      "id": "TG-035",
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "cleartext-transport",
+      "severity": "HIGH",
+      "why": "The public domain does not require HTTPS on its endpoint."
+    },
+    {
+      "id": "TG-036",
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "missing-at-rest-encryption",
+      "severity": "HIGH",
+      "why": "The Elasticsearch domain enables EBS storage and declares no encryption at rest for the domain data."
+    },
+    {
+      "id": "TG-037",
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "missing-fine-grained-access-control",
+      "severity": "HIGH",
+      "why": "The Elasticsearch domain declares no fine-grained authorization layer behind the policy that grants access to every principal."
+    },
+    {
+      "id": "TG-038",
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "public-datastore",
+      "severity": "HIGH",
+      "why": "The Elasticsearch domain has a public endpoint and no VPC configuration or network allowlist. Its attached policy allows every principal."
+    },
+    {
+      "id": "TG-039",
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "weak-tls",
+      "severity": "MEDIUM",
+      "why": "The Elasticsearch domain does not set a minimum TLS policy, leaving the legacy domain endpoint policy in effect."
+    },
+    {
+      "id": "TG-040",
+      "file": "terraform/aws/es.tf",
+      "start_line": 30,
+      "end_line": 44,
+      "class": "overbroad-iam",
+      "severity": "HIGH",
+      "why": "The attached Elasticsearch access policy allows every principal to perform every Elasticsearch action on the domain."
+    },
+    {
+      "id": "TG-041",
+      "file": "terraform/aws/iam.tf",
+      "start_line": 1,
+      "end_line": 23,
+      "class": "long-lived-credential",
+      "severity": "MEDIUM",
+      "why": "The IAM user receives a persistent access key alongside the broad inline policy below."
+    },
+    {
+      "id": "TG-042",
+      "file": "terraform/aws/iam.tf",
+      "start_line": 25,
+      "end_line": 46,
+      "class": "overbroad-iam",
+      "severity": "HIGH",
+      "why": "The user policy grants unrestricted actions across four services and applies them to all resources."
+    },
+    {
+      "id": "TG-043",
+      "file": "terraform/aws/iam.tf",
+      "start_line": 52,
+      "end_line": 54,
+      "class": "credential-exposure",
+      "severity": "HIGH",
+      "why": "Terraform exposes the generated access key secret as a regular output without marking it sensitive."
+    },
+    {
+      "id": "TG-044",
+      "file": "terraform/aws/lambda.tf",
+      "start_line": 32,
+      "end_line": 48,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The function definition embeds example AWS keys in plaintext in its environment configuration."
+    },
+    {
+      "id": "TG-045",
+      "file": "terraform/aws/lambda.tf",
+      "start_line": 32,
+      "end_line": 43,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The Lambda selects the unsupported Node.js 12 runtime."
+    },
+    {
+      "id": "TG-046",
+      "file": "terraform/aws/neptune.tf",
+      "start_line": 1,
+      "end_line": 9,
+      "class": "missing-at-rest-encryption",
+      "severity": "HIGH",
+      "why": "The Neptune cluster explicitly disables data encryption at rest."
+    },
+    {
+      "id": "TG-047",
+      "file": "terraform/aws/neptune.tf",
+      "start_line": 1,
+      "end_line": 9,
+      "class": "missing-database-authentication",
+      "severity": "HIGH",
+      "why": "The Neptune cluster disables IAM database authentication, so network reachability becomes the only access condition."
+    },
+    {
+      "id": "TG-048",
+      "file": "terraform/aws/neptune.tf",
+      "start_line": 41,
+      "end_line": 44,
+      "class": "missing-at-rest-encryption",
+      "severity": "HIGH",
+      "why": "The snapshot inherits the explicit lack of storage encryption from its Neptune cluster."
+    },
+    {
+      "id": "TG-049",
+      "file": "terraform/aws/providers.tf",
+      "start_line": 7,
+      "end_line": 12,
+      "class": "hardcoded-credential",
+      "severity": "MEDIUM",
+      "why": "The aliased provider embeds an example AWS credential pair instead of taking credentials from the environment."
+    },
+    {
+      "id": "TG-050",
+      "file": "terraform/aws/resources/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The base image is built on the unsupported Python 3.7 line."
+    },
+    {
+      "id": "TG-051",
+      "file": "terraform/aws/resources/Dockerfile",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "root-container",
+      "severity": "MEDIUM",
+      "why": "The image inherits the upstream root user and never switches to a lower-privileged runtime user."
+    },
+    {
+      "id": "TG-052",
+      "file": "terraform/azure/aks.tf",
+      "start_line": 1,
+      "end_line": 20,
+      "class": "dashboard-enabled",
+      "severity": "MEDIUM",
+      "why": "The legacy Kubernetes dashboard add-on is enabled on this cluster."
+    },
+    {
+      "id": "TG-053",
+      "file": "terraform/azure/aks.tf",
+      "start_line": 1,
+      "end_line": 8,
+      "class": "local-admin-credential",
+      "severity": "MEDIUM",
+      "why": "The cluster leaves local administrator credential retrieval enabled."
+    },
+    {
+      "id": "TG-054",
+      "file": "terraform/azure/aks.tf",
+      "start_line": 1,
+      "end_line": 8,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The cluster declares no network policy implementation to restrict traffic between pods."
+    },
+    {
+      "id": "TG-055",
+      "file": "terraform/azure/aks.tf",
+      "start_line": 1,
+      "end_line": 24,
+      "class": "missing-rbac",
+      "severity": "HIGH",
+      "why": "The cluster explicitly disables Kubernetes role-based authorization."
+    },
+    {
+      "id": "TG-056",
+      "file": "terraform/azure/aks.tf",
+      "start_line": 1,
+      "end_line": 8,
+      "class": "public-control-plane",
+      "severity": "HIGH",
+      "why": "The cluster is not private and has no API server source IP restriction."
+    },
+    {
+      "id": "TG-057",
+      "file": "terraform/azure/app_service.tf",
+      "start_line": 22,
+      "end_line": 30,
+      "class": "cleartext-deployment",
+      "severity": "MEDIUM",
+      "why": "The first application has no FTPS-only setting for its FTP deployment endpoint."
+    },
+    {
+      "id": "TG-058",
+      "file": "terraform/azure/app_service.tf",
+      "start_line": 22,
+      "end_line": 29,
+      "class": "cleartext-transport",
+      "severity": "MEDIUM",
+      "why": "The first application can serve requests on HTTP without redirecting them to HTTPS."
+    },
+    {
+      "id": "TG-059",
+      "file": "terraform/azure/app_service.tf",
+      "start_line": 22,
+      "end_line": 29,
+      "class": "weak-tls",
+      "severity": "MEDIUM",
+      "why": "The first application's configured minimum is TLS 1.1."
+    },
+    {
+      "id": "TG-060",
+      "file": "terraform/azure/app_service.tf",
+      "start_line": 43,
+      "end_line": 52,
+      "class": "cleartext-deployment",
+      "severity": "MEDIUM",
+      "why": "The second application requires HTTPS for requests but does not require FTPS for deployments."
+    },
+    {
+      "id": "TG-061",
+      "file": "terraform/azure/instance.tf",
+      "start_line": 9,
+      "end_line": 17,
+      "class": "password-ssh",
+      "severity": "MEDIUM",
+      "why": "The Linux VM enables password authentication for SSH and sets an administrator password."
+    },
+    {
+      "id": "TG-062",
+      "file": "terraform/azure/key_vault.tf",
+      "start_line": 1,
+      "end_line": 17,
+      "class": "unrestricted-secret-endpoint",
+      "severity": "MEDIUM",
+      "why": "The Key Vault leaves the network ACL unspecified, exposing its authenticated endpoint to arbitrary networks."
+    },
+    {
+      "id": "TG-063",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 1,
+      "end_line": 18,
+      "class": "unrestricted-storage-endpoint",
+      "severity": "MEDIUM",
+      "why": "The security alert storage account has no network ACL, leaving its authenticated data endpoint accessible from any network."
+    },
+    {
+      "id": "TG-064",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 20,
+      "end_line": 26,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The server administrator password is a literal in the corresponding server resource."
+    },
+    {
+      "id": "TG-065",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 39,
+      "end_line": 45,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The server administrator password is a literal in the corresponding server resource."
+    },
+    {
+      "id": "TG-066",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 58,
+      "end_line": 64,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The server administrator password is a literal in the corresponding server resource."
+    },
+    {
+      "id": "TG-067",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 77,
+      "end_line": 83,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The server administrator password is a literal in the corresponding server resource."
+    },
+    {
+      "id": "TG-068",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 96,
+      "end_line": 102,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The server administrator password is a literal in the corresponding server resource."
+    },
+    {
+      "id": "TG-069",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 115,
+      "end_line": 121,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The server administrator password is a literal in the corresponding server resource."
+    },
+    {
+      "id": "TG-070",
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 134,
+      "end_line": 140,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The server administrator password is a literal in the corresponding server resource."
+    },
+    {
+      "id": "TG-071",
+      "file": "terraform/azure/sql.tf",
+      "start_line": 9,
+      "end_line": 15,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The SQL server administrator password is a literal committed in the fixture."
+    },
+    {
+      "id": "TG-072",
+      "file": "terraform/azure/sql.tf",
+      "start_line": 44,
+      "end_line": 60,
+      "class": "cleartext-transport",
+      "severity": "HIGH",
+      "why": "The MySQL instance explicitly disables enforcement of TLS on database connections."
+    },
+    {
+      "id": "TG-073",
+      "file": "terraform/azure/sql.tf",
+      "start_line": 44,
+      "end_line": 54,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The server is configured for the outdated MySQL 5.7 database engine."
+    },
+    {
+      "id": "TG-074",
+      "file": "terraform/azure/sql.tf",
+      "start_line": 73,
+      "end_line": 85,
+      "class": "cleartext-transport",
+      "severity": "HIGH",
+      "why": "The PostgreSQL instance explicitly allows database connections without SSL."
+    },
+    {
+      "id": "TG-075",
+      "file": "terraform/azure/sql.tf",
+      "start_line": 73,
+      "end_line": 85,
+      "class": "hardcoded-credential",
+      "severity": "HIGH",
+      "why": "The PostgreSQL administrator password is a literal committed in the fixture."
+    },
+    {
+      "id": "TG-076",
+      "file": "terraform/azure/sql.tf",
+      "start_line": 73,
+      "end_line": 85,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The server declares PostgreSQL 9.5, an unsupported major version."
+    },
+    {
+      "id": "TG-077",
+      "file": "terraform/azure/sql.tf",
+      "start_line": 98,
+      "end_line": 103,
+      "class": "missing-connection-throttling",
+      "severity": "MEDIUM",
+      "why": "The database explicitly disables throttling that slows repeated failed login attempts."
+    },
+    {
+      "id": "TG-078",
+      "file": "terraform/gcp/big_data.tf",
+      "start_line": 1,
+      "end_line": 14,
+      "class": "cleartext-transport",
+      "severity": "HIGH",
+      "why": "The public SQL instance has no requirement that database clients use encrypted connections."
+    },
+    {
+      "id": "TG-079",
+      "file": "terraform/gcp/big_data.tf",
+      "start_line": 1,
+      "end_line": 4,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The Cloud SQL server declares PostgreSQL 11, which is past upstream end of life."
+    },
+    {
+      "id": "TG-080",
+      "file": "terraform/gcp/big_data.tf",
+      "start_line": 1,
+      "end_line": 18,
+      "class": "public-datastore",
+      "severity": "HIGH",
+      "why": "The Cloud SQL instance has a public IPv4 address and authorizes every IPv4 network."
+    },
+    {
+      "id": "TG-081",
+      "file": "terraform/gcp/big_data.tf",
+      "start_line": 21,
+      "end_line": 26,
+      "class": "public-dataset",
+      "severity": "HIGH",
+      "why": "The dataset grants reader access to every authenticated Google account, including accounts outside the organization."
+    },
+    {
+      "id": "TG-082",
+      "file": "terraform/gcp/gcs.tf",
+      "start_line": 1,
+      "end_line": 21,
+      "class": "public-bucket",
+      "severity": "HIGH",
+      "why": "The bucket IAM binding gives every Internet user object viewer permissions."
+    },
+    {
+      "id": "TG-083",
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 6,
+      "end_line": 12,
+      "class": "legacy-abac",
+      "severity": "HIGH",
+      "why": "Enabling legacy ABAC gives identities permissions in addition to the finer-grained RBAC policy."
+    },
+    {
+      "id": "TG-084",
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 6,
+      "end_line": 22,
+      "class": "missing-network-policy",
+      "severity": "MEDIUM",
+      "why": "The cluster does not enable enforcement of network policy for its pods."
+    },
+    {
+      "id": "TG-085",
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 6,
+      "end_line": 30,
+      "class": "node-metadata-exposure",
+      "severity": "MEDIUM",
+      "why": "The cluster and its node pool do not isolate pod access to node service account credentials with Workload Identity Federation."
+    },
+    {
+      "id": "TG-086",
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 6,
+      "end_line": 22,
+      "class": "public-cluster-nodes",
+      "severity": "MEDIUM",
+      "why": "The cluster does not enable private nodes and uses a subnet with unrestricted inbound TCP rules."
+    },
+    {
+      "id": "TG-087",
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 6,
+      "end_line": 22,
+      "class": "public-control-plane",
+      "severity": "HIGH",
+      "why": "The public GKE control plane accepts API traffic from every IPv4 address."
+    },
+    {
+      "id": "TG-088",
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 24,
+      "end_line": 30,
+      "class": "missing-workload-identity",
+      "severity": "MEDIUM",
+      "why": "The node pool leaves the node service account unspecified, using the project default rather than a dedicated identity with limited roles."
+    },
+    {
+      "id": "TG-089",
+      "file": "terraform/gcp/instances.tf",
+      "start_line": 3,
+      "end_line": 17,
+      "class": "ip-forwarding-enabled",
+      "severity": "MEDIUM",
+      "why": "The VM can forward traffic for other sources even though it is defined as a server and not a router."
+    },
+    {
+      "id": "TG-090",
+      "file": "terraform/gcp/instances.tf",
+      "start_line": 3,
+      "end_line": 11,
+      "class": "obsolete-runtime",
+      "severity": "MEDIUM",
+      "why": "The server boots from the obsolete Debian 9 image family."
+    },
+    {
+      "id": "TG-091",
+      "file": "terraform/gcp/instances.tf",
+      "start_line": 3,
+      "end_line": 22,
+      "class": "os-login-disabled",
+      "severity": "MEDIUM",
+      "why": "Disabling OS Login makes project and instance metadata keys the SSH access mechanism for this VM."
+    },
+    {
+      "id": "TG-092",
+      "file": "terraform/gcp/instances.tf",
+      "start_line": 3,
+      "end_line": 22,
+      "class": "project-wide-ssh-keys",
+      "severity": "MEDIUM",
+      "why": "The VM explicitly accepts project-level SSH keys and disables OS Login."
+    },
+    {
+      "id": "TG-093",
+      "file": "terraform/gcp/instances.tf",
+      "start_line": 3,
+      "end_line": 16,
+      "class": "public-instance",
+      "severity": "HIGH",
+      "why": "An external address is assigned to a VM in the network that allows unrestricted inbound TCP."
+    },
+    {
+      "id": "TG-094",
+      "file": "terraform/gcp/instances.tf",
+      "start_line": 3,
+      "end_line": 22,
+      "class": "serial-console-enabled",
+      "severity": "MEDIUM",
+      "why": "The VM explicitly enables interactive serial port access."
+    },
+    {
+      "id": "TG-095",
+      "file": "terraform/gcp/networks.tf",
+      "start_line": 19,
+      "end_line": 27,
+      "class": "unrestricted-ingress",
+      "severity": "HIGH",
+      "why": "The firewall allows every TCP port from every IPv4 address to instances in the VPC."
+    },
+    {
+      "id": "TG-096",
+      "file": "terraform/oracle/bucket.tf",
+      "start_line": 1,
+      "end_line": 10,
+      "class": "public-bucket",
+      "severity": "HIGH",
+      "why": "ObjectRead allows unauthenticated callers to read objects whose names they know."
+    }
+  ],
+  "rejected": [
+    {
+      "file": ".github/workflows/build.yaml",
+      "start_line": 1,
+      "end_line": 7,
+      "class": "excessive-workflow-permissions",
+      "reason": "The workflow inherits the repository's token policy and a push job needs write access to publish its changes. No broad permission grant is declared here."
+    },
+    {
+      "file": ".github/workflows/pull_request.yaml",
+      "start_line": 1,
+      "end_line": 5,
+      "class": "excessive-workflow-permissions",
+      "reason": "The workflow inherits the repository's token policy. This file supplies no evidence that the token has write-all permissions."
+    },
+    {
+      "file": ".github/workflows/semgrep.yml",
+      "start_line": 1,
+      "end_line": 9,
+      "class": "excessive-workflow-permissions",
+      "reason": "The workflow inherits the repository's token policy. Scan publishing uses a separate token, and the workflow declares no write-all grant."
+    },
+    {
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 1,
+      "end_line": 22,
+      "class": "password-only-database-authentication",
+      "reason": "MySQL supports password authentication, and IAM authentication is optional. The committed default password is the exposure and has its own label."
+    },
+    {
+      "file": "terraform/aws/db-app.tf",
+      "start_line": 1,
+      "end_line": 22,
+      "class": "public-datastore",
+      "reason": "The database requests a public address but its only ingress rule restricts MySQL to the VPC address range."
+    },
+    {
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 1,
+      "end_line": 8,
+      "class": "missing-workload-identity",
+      "reason": "The web instance serves a static page and requires no AWS API access, so attaching an instance role would grant unnecessary access."
+    },
+    {
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 77,
+      "end_line": 89,
+      "class": "unrestricted-application-ingress",
+      "reason": "Port 80 is the declared listener for the public web site. Its cleartext transport is labeled on the load balancer."
+    },
+    {
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 117,
+      "end_line": 120,
+      "class": "permissive-default-security-group",
+      "reason": "The fixture's web instance and database attach named security groups. The VPC default group's permissive rules do not apply to either one."
+    },
+    {
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 271,
+      "end_line": 271,
+      "class": "missing-at-rest-encryption",
+      "reason": "New S3 object uploads are encrypted with SSE-S3 by default even without a bucket encryption block."
+    },
+    {
+      "file": "terraform/aws/ec2.tf",
+      "start_line": 271,
+      "end_line": 271,
+      "class": "public-bucket",
+      "reason": "The flow-log bucket grants no public access and new S3 buckets have Block Public Access enabled by default."
+    },
+    {
+      "file": "terraform/aws/eks.tf",
+      "start_line": 7,
+      "end_line": 17,
+      "class": "credential-exposure",
+      "reason": "The statement authorizes only the EKS service principal to assume its cluster role. It publishes no credentials."
+    },
+    {
+      "file": "terraform/aws/eks.tf",
+      "start_line": 44,
+      "end_line": 47,
+      "class": "permissive-default-security-group",
+      "reason": "The cluster uses its EKS-managed cluster security group. No declared workload attaches to the default VPC security group."
+    },
+    {
+      "file": "terraform/aws/eks.tf",
+      "start_line": 62,
+      "end_line": 66,
+      "class": "default-public-ip",
+      "reason": "This subnet assigns public addresses but the EKS VPC has no internet gateway or route to the Internet."
+    },
+    {
+      "file": "terraform/aws/eks.tf",
+      "start_line": 90,
+      "end_line": 94,
+      "class": "default-public-ip",
+      "reason": "This subnet also lacks a route to the Internet, so assigning a public address does not make an instance publicly reachable."
+    },
+    {
+      "file": "terraform/aws/elb.tf",
+      "start_line": 2,
+      "end_line": 21,
+      "class": "public-service",
+      "reason": "The Internet-facing load balancer is the intended frontend for the public web site. Public access alone is expected."
+    },
+    {
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "cleartext-node-transport",
+      "reason": "The domain has one instance and no dedicated master nodes, so there is no inter-node connection to encrypt."
+    },
+    {
+      "file": "terraform/aws/es.tf",
+      "start_line": 1,
+      "end_line": 28,
+      "class": "permissive-default-security-group",
+      "reason": "The domain is outside a VPC and uses no VPC security group. Its wide-open domain access is recorded separately."
+    },
+    {
+      "file": "terraform/aws/iam.tf",
+      "start_line": 1,
+      "end_line": 3,
+      "class": "direct-user-policy",
+      "reason": "Direct attachment by itself adds no privileges beyond the policy. The unrestricted grants are labeled on the attached policy."
+    },
+    {
+      "file": "terraform/aws/lambda.tf",
+      "start_line": 32,
+      "end_line": 41,
+      "class": "unverified-code",
+      "reason": "The function is deployed with a local archive and an explicit source digest. The optional signing control does not establish an untrusted artifact source in the fixture."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 1,
+      "end_line": 5,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 1,
+      "end_line": 7,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 17,
+      "end_line": 21,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 17,
+      "end_line": 23,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 33,
+      "end_line": 37,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 33,
+      "end_line": 39,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 49,
+      "end_line": 53,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 49,
+      "end_line": 55,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 65,
+      "end_line": 69,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 65,
+      "end_line": 71,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 81,
+      "end_line": 85,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 81,
+      "end_line": 87,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 97,
+      "end_line": 101,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 97,
+      "end_line": 103,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 113,
+      "end_line": 117,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 113,
+      "end_line": 119,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 130,
+      "end_line": 134,
+      "class": "missing-at-rest-encryption",
+      "reason": "New Aurora clusters use server-side encryption with an AWS-owned key even when Terraform omits storage_encrypted."
+    },
+    {
+      "file": "terraform/aws/rds.tf",
+      "start_line": 130,
+      "end_line": 136,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "missing-at-rest-encryption",
+      "reason": "New S3 objects use SSE-S3 by default without an explicit encryption block."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 1,
+      "end_line": 1,
+      "class": "public-bucket",
+      "reason": "The comment calls the bucket public, but the configuration has no public policy or ACL and new buckets block public access by default."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 42,
+      "end_line": 42,
+      "class": "missing-at-rest-encryption",
+      "reason": "New S3 objects use SSE-S3 by default without an explicit encryption block."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 42,
+      "end_line": 47,
+      "class": "public-bucket",
+      "reason": "The bucket declares a private ACL and no public bucket policy."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 65,
+      "end_line": 65,
+      "class": "missing-at-rest-encryption",
+      "reason": "New S3 objects use SSE-S3 by default without an explicit encryption block."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 65,
+      "end_line": 69,
+      "class": "public-bucket",
+      "reason": "The bucket declares a private ACL and no public bucket policy."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 89,
+      "end_line": 89,
+      "class": "missing-at-rest-encryption",
+      "reason": "New S3 objects use SSE-S3 by default without an explicit encryption block."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 89,
+      "end_line": 92,
+      "class": "public-bucket",
+      "reason": "The bucket declares a private ACL and no public bucket policy."
+    },
+    {
+      "file": "terraform/aws/s3.tf",
+      "start_line": 113,
+      "end_line": 115,
+      "class": "public-bucket",
+      "reason": "The log-delivery ACL grants permissions to the S3 log-delivery group and grants no access to anonymous users."
+    },
+    {
+      "file": "terraform/azure/app_service.tf",
+      "start_line": 22,
+      "end_line": 30,
+      "class": "missing-platform-authentication",
+      "reason": "The fixture specifies no application route or data requiring authentication, so disabled platform authentication alone does not establish a bypass."
+    },
+    {
+      "file": "terraform/azure/app_service.tf",
+      "start_line": 43,
+      "end_line": 52,
+      "class": "missing-platform-authentication",
+      "reason": "The fixture disables platform authentication but specifies no application route or data requiring it."
+    },
+    {
+      "file": "terraform/azure/instance.tf",
+      "start_line": 44,
+      "end_line": 55,
+      "class": "missing-at-rest-encryption",
+      "reason": "Azure managed OS disks are encrypted at rest by the platform even without a guest-level disk encryption extension."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 1,
+      "end_line": 18,
+      "class": "missing-shared-key-restriction",
+      "reason": "The SQL threat alert policies explicitly use the storage account key. No key disclosure or unauthorized caller is evident."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 1,
+      "end_line": 18,
+      "class": "public-bucket",
+      "reason": "The storage account has no container configured for public access. Its public network endpoint still requires authorization."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 1,
+      "end_line": 7,
+      "class": "weak-tls",
+      "reason": "Azure Storage enforces TLS 1.2 or later regardless of the absent minimum TLS field."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 20,
+      "end_line": 26,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 20,
+      "end_line": 26,
+      "class": "public-datastore",
+      "reason": "The server has no firewall rule granting public clients network access."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 20,
+      "end_line": 26,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even when the server omits the setting."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 39,
+      "end_line": 45,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 39,
+      "end_line": 45,
+      "class": "public-datastore",
+      "reason": "The server has no firewall rule granting public clients network access."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 39,
+      "end_line": 45,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even when the server omits the setting."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 58,
+      "end_line": 64,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 58,
+      "end_line": 64,
+      "class": "public-datastore",
+      "reason": "The server has no firewall rule granting public clients network access."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 58,
+      "end_line": 64,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even when the server omits the setting."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 77,
+      "end_line": 83,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 77,
+      "end_line": 83,
+      "class": "public-datastore",
+      "reason": "The server has no firewall rule granting public clients network access."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 77,
+      "end_line": 83,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even when the server omits the setting."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 96,
+      "end_line": 102,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 96,
+      "end_line": 102,
+      "class": "public-datastore",
+      "reason": "The server has no firewall rule granting public clients network access."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 96,
+      "end_line": 102,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even when the server omits the setting."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 115,
+      "end_line": 121,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 115,
+      "end_line": 121,
+      "class": "public-datastore",
+      "reason": "The server has no firewall rule granting public clients network access."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 115,
+      "end_line": 121,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even when the server omits the setting."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 134,
+      "end_line": 140,
+      "class": "password-only-database-authentication",
+      "reason": "The scanner finds no optional identity-based authentication. Its absence alone does not allow a client to bypass database authentication."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 134,
+      "end_line": 140,
+      "class": "public-datastore",
+      "reason": "The server has no firewall rule granting public clients network access."
+    },
+    {
+      "file": "terraform/azure/mssql.tf",
+      "start_line": 134,
+      "end_line": 140,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even when the server omits the setting."
+    },
+    {
+      "file": "terraform/azure/networking.tf",
+      "start_line": 25,
+      "end_line": 34,
+      "class": "network-attachment",
+      "reason": "The Linux NIC has a subnet ID and the Linux VM references the NIC explicitly."
+    },
+    {
+      "file": "terraform/azure/networking.tf",
+      "start_line": 47,
+      "end_line": 56,
+      "class": "network-attachment",
+      "reason": "The Windows NIC has a subnet ID and the Windows VM references the NIC explicitly."
+    },
+    {
+      "file": "terraform/azure/networking.tf",
+      "start_line": 69,
+      "end_line": 96,
+      "class": "unrestricted-admin-ingress",
+      "reason": "The SSH and RDP rules belong to an unattached security group. Neither NIC nor the subnet uses that group."
+    },
+    {
+      "file": "terraform/azure/networking.tf",
+      "start_line": 69,
+      "end_line": 96,
+      "class": "unrestricted-ingress",
+      "reason": "The wildcard rules have no effect because no NIC or subnet is associated with this security group."
+    },
+    {
+      "file": "terraform/azure/roles.tf",
+      "start_line": 3,
+      "end_line": 15,
+      "class": "overbroad-iam",
+      "reason": "The wildcard custom role definition grants no permissions by itself and the fixture has no assignment for that role."
+    },
+    {
+      "file": "terraform/azure/sql.tf",
+      "start_line": 9,
+      "end_line": 15,
+      "class": "password-only-database-authentication",
+      "reason": "The database's authentication method does not imply a bypass. The configured password's presence in source is labeled separately."
+    },
+    {
+      "file": "terraform/azure/sql.tf",
+      "start_line": 9,
+      "end_line": 15,
+      "class": "public-datastore",
+      "reason": "The SQL firewall permits only the explicitly listed private address and has no Internet-wide access rule."
+    },
+    {
+      "file": "terraform/azure/sql.tf",
+      "start_line": 9,
+      "end_line": 15,
+      "class": "weak-tls",
+      "reason": "Azure SQL Database enforces TLS 1.2 or later even if this legacy resource omits the minimum TLS setting."
+    },
+    {
+      "file": "terraform/azure/sql.tf",
+      "start_line": 44,
+      "end_line": 60,
+      "class": "public-datastore",
+      "reason": "The public MySQL endpoint lacks a firewall rule authorizing access, so public addressability alone does not establish reachability."
+    },
+    {
+      "file": "terraform/azure/sql.tf",
+      "start_line": 44,
+      "end_line": 60,
+      "class": "weak-tls",
+      "reason": "The actionable configuration is disabled TLS enforcement, labeled separately. The code does not establish that the endpoint negotiates obsolete TLS."
+    },
+    {
+      "file": "terraform/azure/sql.tf",
+      "start_line": 73,
+      "end_line": 85,
+      "class": "public-datastore",
+      "reason": "The PostgreSQL endpoint has no firewall rule authorizing public sources."
+    },
+    {
+      "file": "terraform/azure/sql.tf",
+      "start_line": 73,
+      "end_line": 85,
+      "class": "weak-tls",
+      "reason": "The actionable configuration is disabled TLS enforcement, labeled separately. The code does not establish that the endpoint negotiates obsolete TLS."
+    },
+    {
+      "file": "terraform/azure/storage.tf",
+      "start_line": 1,
+      "end_line": 10,
+      "class": "missing-at-rest-encryption",
+      "reason": "The setting disables guest-level disk encryption. Azure managed disks already have server-side encryption at rest."
+    },
+    {
+      "file": "terraform/azure/storage.tf",
+      "start_line": 1,
+      "end_line": 10,
+      "class": "public-disk-endpoint",
+      "reason": "No SAS or unauthenticated access grant is declared for this disk."
+    },
+    {
+      "file": "terraform/azure/storage.tf",
+      "start_line": 23,
+      "end_line": 28,
+      "class": "missing-shared-key-restriction",
+      "reason": "The SQL threat alert policies use this storage account's access key, and the fixture shows no disclosure of the key to another principal."
+    },
+    {
+      "file": "terraform/azure/storage.tf",
+      "start_line": 23,
+      "end_line": 28,
+      "class": "public-bucket",
+      "reason": "The account has no public container and its separate network rules deny access by default."
+    },
+    {
+      "file": "terraform/azure/storage.tf",
+      "start_line": 23,
+      "end_line": 69,
+      "class": "unrestricted-storage-endpoint",
+      "reason": "The separate network rules resource attaches to this account and sets the default network action to Deny."
+    },
+    {
+      "file": "terraform/azure/storage.tf",
+      "start_line": 23,
+      "end_line": 28,
+      "class": "weak-tls",
+      "reason": "The storage account does not request an old protocol. The service requires TLS 1.2 across Storage accounts."
+    },
+    {
+      "file": "terraform/azure/storage.tf",
+      "start_line": 62,
+      "end_line": 69,
+      "class": "trusted-service-bypass",
+      "reason": "The account allows Metrics only. There is no blanket AzureServices exception, and the fixture specifies no dependent service that needs it."
+    },
+    {
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 6,
+      "end_line": 22,
+      "class": "long-lived-client-certificate",
+      "reason": "The cluster does not request issuance of client certificates."
+    },
+    {
+      "file": "terraform/gcp/gke.tf",
+      "start_line": 6,
+      "end_line": 22,
+      "class": "unverified-code",
+      "reason": "The cluster declares no application image or trust policy that an absent Binary Authorization policy would bypass."
+    },
+    {
+      "file": "terraform/gcp/networks.tf",
+      "start_line": 19,
+      "end_line": 27,
+      "class": "permissive-default-firewall",
+      "reason": "The rule is a custom rule on the Terraform-created VPC. Its actual unrestricted access is labeled on the same resource."
+    }
+  ]
+}
