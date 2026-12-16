@@ -12,9 +12,9 @@ info:
     operations also carry `x-concord-issue`:
 
     - `x-concord-status`: `current` (served today, as described), `changed`
-      (served today, but this spec describes the fixed behaviour that the Go
-      version implements), or `planned` (not served yet).
+      (served by Python, with changes described for Go), or `planned`.
     - `x-concord-issue`: the roadmap issue (GitHub issue number) that builds or fixes it.
+    - `x-concord-go-issue`: the roadmap issue that enabled the operation in Go.
 
     Paths stay as they are today so the existing dashboard and CLI keep working
     against the Go server. Errors use FastAPI's shape: `{"detail": ...}`.
@@ -612,6 +612,7 @@ paths:
     get:
       tags: [audit]
       operationId: verifyAudit
+      x-concord-go-issue: 61
       summary: Recompute the audit hash chain
       x-concord-status: planned
       x-concord-issue: 61
@@ -990,7 +991,8 @@ components:
         checked: {type: integer, minimum: 0}
         first_bad_entry:
           type: [integer, "null"]
-          description: Position of the first entry whose hash does not match.
+          minimum: 0
+          description: Zero-based position of the first invalid or missing entry.
 
     AgentInfo:
       type: object

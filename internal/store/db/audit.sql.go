@@ -12,9 +12,9 @@ import (
 )
 
 const appendAudit = `-- name: AppendAudit :one
-INSERT INTO concord.audit (finding_id, path, reason, agent, correlation_id)
-VALUES ($1, $2, $3, $4, $5)
-RETURNING id, finding_id, path, reason, agent, correlation_id, created_at
+INSERT INTO concord.audit (finding_id, path, reason, agent, correlation_id, actor)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, finding_id, path, reason, agent, correlation_id, created_at, actor, chain_position, prev_hash, hash
 `
 
 type AppendAuditParams struct {
@@ -23,6 +23,7 @@ type AppendAuditParams struct {
 	Reason        string
 	Agent         pgtype.Text
 	CorrelationID string
+	Actor         []byte
 }
 
 func (q *Queries) AppendAudit(ctx context.Context, arg AppendAuditParams) (ConcordAudit, error) {
@@ -32,6 +33,7 @@ func (q *Queries) AppendAudit(ctx context.Context, arg AppendAuditParams) (Conco
 		arg.Reason,
 		arg.Agent,
 		arg.CorrelationID,
+		arg.Actor,
 	)
 	var i ConcordAudit
 	err := row.Scan(
@@ -42,12 +44,16 @@ func (q *Queries) AppendAudit(ctx context.Context, arg AppendAuditParams) (Conco
 		&i.Agent,
 		&i.CorrelationID,
 		&i.CreatedAt,
+		&i.Actor,
+		&i.ChainPosition,
+		&i.PrevHash,
+		&i.Hash,
 	)
 	return i, err
 }
 
 const findingTimeline = `-- name: FindingTimeline :many
-SELECT id, finding_id, path, reason, agent, correlation_id, created_at FROM concord.audit WHERE finding_id = $1 ORDER BY id
+SELECT id, finding_id, path, reason, agent, correlation_id, created_at, actor, chain_position, prev_hash, hash FROM concord.audit WHERE finding_id = $1 ORDER BY chain_position
 `
 
 func (q *Queries) FindingTimeline(ctx context.Context, findingID string) ([]ConcordAudit, error) {
@@ -67,6 +73,10 @@ func (q *Queries) FindingTimeline(ctx context.Context, findingID string) ([]Conc
 			&i.Agent,
 			&i.CorrelationID,
 			&i.CreatedAt,
+			&i.Actor,
+			&i.ChainPosition,
+			&i.PrevHash,
+			&i.Hash,
 		); err != nil {
 			return nil, err
 		}
@@ -79,9 +89,9 @@ func (q *Queries) FindingTimeline(ctx context.Context, findingID string) ([]Conc
 }
 
 const listAudit = `-- name: ListAudit :many
-SELECT id, finding_id, path, reason, agent, correlation_id, created_at FROM concord.audit
+SELECT id, finding_id, path, reason, agent, correlation_id, created_at, actor, chain_position, prev_hash, hash FROM concord.audit
 WHERE ($1::text IS NULL OR finding_id = $1)
-ORDER BY id DESC
+ORDER BY chain_position DESC
 LIMIT $2
 `
 
@@ -107,6 +117,10 @@ func (q *Queries) ListAudit(ctx context.Context, arg ListAuditParams) ([]Concord
 			&i.Agent,
 			&i.CorrelationID,
 			&i.CreatedAt,
+			&i.Actor,
+			&i.ChainPosition,
+			&i.PrevHash,
+			&i.Hash,
 		); err != nil {
 			return nil, err
 		}
@@ -116,4 +130,45 @@ func (q *Queries) ListAudit(ctx context.Context, arg ListAuditParams) ([]Concord
 		return nil, err
 	}
 	return items, nil
+}
+
+const verifyAudit = `-- name: VerifyAudit :one
+WITH ordered AS (
+    SELECT a.chain_position, a.prev_hash, a.hash, concord.audit_digest(a) AS expected_hash,
+        row_number() OVER chain AS row_index,
+        lag(a.hash, 1, '') OVER chain AS expected_prev_hash
+    FROM concord.audit a
+    WINDOW chain AS (ORDER BY a.chain_position)
+), checked AS (
+    SELECT count(*) AS entry_count,
+        min(row_index - 1) FILTER (
+            WHERE chain_position IS DISTINCT FROM row_index
+                OR prev_hash IS DISTINCT FROM expected_prev_hash
+                OR hash IS DISTINCT FROM expected_hash
+        ) AS first_invalid
+    FROM ordered
+)
+SELECT entry_count::bigint,
+    coalesce(first_invalid, CASE
+        WHEN head.last_position IS DISTINCT FROM entry_count
+            OR head.last_hash IS DISTINCT FROM coalesce(
+                (SELECT hash FROM concord.audit ORDER BY chain_position DESC LIMIT 1), ''
+            )
+        THEN entry_count
+        ELSE -1
+    END)::bigint AS first_bad_entry
+FROM checked
+LEFT JOIN concord.audit_head head ON head.singleton
+`
+
+type VerifyAuditRow struct {
+	EntryCount    int64
+	FirstBadEntry int64
+}
+
+func (q *Queries) VerifyAudit(ctx context.Context) (VerifyAuditRow, error) {
+	row := q.db.QueryRow(ctx, verifyAudit)
+	var i VerifyAuditRow
+	err := row.Scan(&i.EntryCount, &i.FirstBadEntry)
+	return i, err
 }

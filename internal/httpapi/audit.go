@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
 
@@ -9,12 +10,15 @@ import (
 )
 
 type auditEntry struct {
-	FindingID     string    `json:"finding_id"`
-	Path          string    `json:"path"`
-	Reason        string    `json:"reason"`
-	Agent         *string   `json:"agent"`
-	CorrelationID string    `json:"correlation_id"`
-	Timestamp     time.Time `json:"timestamp"`
+	FindingID     string          `json:"finding_id"`
+	Path          string          `json:"path"`
+	Reason        string          `json:"reason"`
+	Agent         *string         `json:"agent"`
+	CorrelationID string          `json:"correlation_id"`
+	Timestamp     time.Time       `json:"timestamp"`
+	Actor         json.RawMessage `json:"actor,omitempty"`
+	PrevHash      string          `json:"prev_hash"`
+	Hash          string          `json:"hash"`
 }
 
 func auditResponses(rows []db.ConcordAudit) []auditEntry {
@@ -23,9 +27,24 @@ func auditResponses(rows []db.ConcordAudit) []auditEntry {
 		entries = append(entries, auditEntry{
 			FindingID: row.FindingID, Path: row.Path, Reason: row.Reason,
 			Agent: nullable(row.Agent), CorrelationID: row.CorrelationID, Timestamp: row.CreatedAt.Time.UTC(),
+			Actor: row.Actor, PrevHash: row.PrevHash, Hash: row.Hash,
 		})
 	}
 	return entries
+}
+
+func (s server) verifyAudit(w http.ResponseWriter, r *http.Request) {
+	result, err := s.queries.VerifyAudit(r.Context())
+	if err != nil {
+		dbProblem(w, err)
+		return
+	}
+	valid := result.FirstBadEntry < 0
+	response := map[string]any{"valid": valid, "checked": result.EntryCount}
+	if !valid {
+		response["first_bad_entry"] = result.FirstBadEntry
+	}
+	writeJSON(w, http.StatusOK, response)
 }
 
 func (s server) listAudit(w http.ResponseWriter, r *http.Request) {

@@ -39,6 +39,7 @@ func TestGoReadContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	queries := db.New(pool)
+	checkVerification(t, ctx, queries, 0, -1)
 	for _, row := range []db.CreateFindingParams{
 		{ID: "F-1", Severity: "HIGH", Artifact: "main.tf", Repo: "test/repo", Source: "test", Path: "ai_path",
 			Agent:  pgtype.Text{String: "infra", Valid: true},
@@ -53,7 +54,8 @@ func TestGoReadContract(t *testing.T) {
 	for _, entry := range []db.AppendAuditParams{
 		{FindingID: "F-1", Path: "ai_path", Reason: "ESCALATE", CorrelationID: "req-1"},
 		{FindingID: "F-1", Path: "ai_path", Reason: "TIEBREAK", CorrelationID: "req-1"},
-		{FindingID: "F-2", Path: "fast_path", Reason: "RULE", CorrelationID: "req-2"},
+		{FindingID: "F-2", Path: "fast_path", Reason: "RULE", CorrelationID: "req-2",
+			Actor: []byte(`{"subject":"operator","kind":"api_key","role":"triager"}`)},
 	} {
 		if _, err := queries.AppendAudit(ctx, entry); err != nil {
 			t.Fatal(err)
@@ -93,7 +95,7 @@ func TestGoReadContract(t *testing.T) {
 		{"/findings/F-2", 200, map[string]any{"id": "F-2", "agent": nil}},
 		{"/findings/F-1/detail", 200, map[string]any{"finding.id": "F-1", "agents.infra": 0.8, "auto_resolved": false, "timeline.0.reason": "ESCALATE", "timeline.1.reason": "TIEBREAK"}},
 		{"/findings/F-2/detail", 200, map[string]any{"finding.id": "F-2", "agents": map[string]any{}, "skipped_agents": map[string]any{}}},
-		{"/audit/?limit=1", 200, map[string]any{"total": 1, "entries.0.finding_id": "F-2", "entries.0.correlation_id": "req-2"}},
+		{"/audit/?limit=1", 200, map[string]any{"total": 1, "entries.0.finding_id": "F-2", "entries.0.correlation_id": "req-2", "entries.0.actor.subject": "operator"}},
 		{"/audit/?finding_id=F-1", 200, map[string]any{"total": 2, "entries.0.reason": "TIEBREAK"}},
 		{"/agents/", 200, map[string]any{"active": 0, "blocked": 5, "agents.0.status": "blocked"}},
 		{"/findings/?limit=0", 422, map[string]any{"detail": "Invalid limit"}},
@@ -125,6 +127,28 @@ func TestGoReadContract(t *testing.T) {
 			readRequest(t, server, path, "X-API-Key", credential, 200)
 		}
 	}
+	readRequest(t, server, "/audit/verify", "", "", 401)
+	for _, role := range []auth.Role{auth.Viewer, auth.Triager} {
+		readRequest(t, server, "/audit/verify", "X-API-Key", credentials[role], 403)
+	}
+	verify := func(valid bool) {
+		t.Helper()
+		response := readRequest(t, server, "/audit/verify", "X-API-Key", credentials[auth.Admin], 200)
+		var result map[string]any
+		if err := json.NewDecoder(response.Body).Decode(&result); err != nil {
+			t.Fatal(err)
+		}
+		assertJSONValue(t, result, "valid", valid)
+		assertJSONValue(t, result, "checked", 3)
+		if !valid {
+			assertJSONValue(t, result, "first_bad_entry", 0)
+		}
+	}
+	verify(true)
+	if _, err := pool.Exec(ctx, "UPDATE concord.audit SET reason = 'changed' WHERE chain_position = 1"); err != nil {
+		t.Fatal(err)
+	}
+	verify(false)
 	readRequest(t, server, "/health", "", "", 200)
 	readRequest(t, server, "/version", "", "", 200)
 	readRequest(t, server, "/findings/", "", "", 401)

@@ -15,13 +15,13 @@ func TestRun(t *testing.T) {
 		stdout string
 		stderr string
 	}{
-		{name: "no arguments", stdout: "concord [-h | --help] | concord serve [--listen address]\n"},
-		{name: "help", args: []string{"--help"}, stdout: "concord [-h | --help] | concord serve [--listen address]\n"},
+		{name: "no arguments", stdout: "concord [-h | --help] | concord serve [--listen address] | concord audit verify\n"},
+		{name: "help", args: []string{"--help"}, stdout: "concord [-h | --help] | concord serve [--listen address] | concord audit verify\n"},
 		{
 			name:   "unknown flag",
 			args:   []string{"--other"},
 			status: 2,
-			stdout: "concord [-h | --help] | concord serve [--listen address]\n",
+			stdout: "concord [-h | --help] | concord serve [--listen address] | concord audit verify\n",
 			stderr: "flag provided but not defined: -other\n",
 		},
 		{name: "unknown command", args: []string{"other"}, status: 2, stderr: "Unknown command \"other\"\n"},
