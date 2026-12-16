@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 )
 
@@ -13,13 +14,13 @@ func TestRun(t *testing.T) {
 		stdout string
 		stderr string
 	}{
-		{name: "no arguments", stdout: "concord [-h | --help]\n"},
-		{name: "help", args: []string{"--help"}, stdout: "concord [-h | --help]\n"},
+		{name: "no arguments", stdout: "concord [-h | --help] | concord serve [--listen address]\n"},
+		{name: "help", args: []string{"--help"}, stdout: "concord [-h | --help] | concord serve [--listen address]\n"},
 		{
 			name:   "unknown flag",
 			args:   []string{"--other"},
 			status: 2,
-			stdout: "concord [-h | --help]\n",
+			stdout: "concord [-h | --help] | concord serve [--listen address]\n",
 			stderr: "flag provided but not defined: -other\n",
 		},
 		{name: "unknown command", args: []string{"other"}, status: 2, stderr: "Unknown command \"other\"\n"},
@@ -27,7 +28,7 @@ func TestRun(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			if status := Run(tc.args, &stdout, &stderr); status != tc.status {
+			if status := Run(t.Context(), tc.args, &stdout, &stderr); status != tc.status {
 				t.Fatalf("status = %d, want %d", status, tc.status)
 			}
 			if stdout.String() != tc.stdout {
@@ -35,6 +36,32 @@ func TestRun(t *testing.T) {
 			}
 			if stderr.String() != tc.stderr {
 				t.Errorf("stderr = %q, want %q", stderr.String(), tc.stderr)
+			}
+		})
+	}
+}
+
+func TestServeArguments(t *testing.T) {
+	t.Setenv("CONCORD_API_KEY", "")
+	t.Setenv("CONCORD_DATABASE_URL", "")
+	cases := []struct {
+		args   []string
+		status int
+		stderr string
+	}{
+		{[]string{"--help"}, 0, "Usage of concord serve"},
+		{[]string{"--unknown"}, 2, "flag provided but not defined"},
+		{[]string{"extra"}, 2, "serve accepts flags only"},
+		{[]string{"--listen", "bad-address"}, 2, "listen address must include"},
+		{[]string{"--listen", "0.0.0.0:0"}, 2, "CONCORD_API_KEY is required"},
+		{[]string{"--listen", "127.0.0.1:0"}, 1, "PostgreSQL connection string is required"},
+	}
+	for _, tc := range cases {
+		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			status := Run(t.Context(), append([]string{"serve"}, tc.args...), &stdout, &stderr)
+			if status != tc.status || !strings.Contains(stderr.String(), tc.stderr) {
+				t.Fatalf("status = %d, stderr = %q", status, stderr.String())
 			}
 		})
 	}

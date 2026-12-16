@@ -54,6 +54,50 @@ func (q *Queries) CreateFinding(ctx context.Context, arg CreateFindingParams) (C
 	return i, err
 }
 
+const findingCounts = `-- name: FindingCounts :many
+SELECT severity, count(*) AS total,
+    count(*) FILTER (WHERE path = 'fast_path') AS fast,
+    count(*) FILTER (WHERE path = 'ai_path'
+        AND result->'auto_resolved' = 'false'::jsonb
+        AND coalesce(result->>'approved_by', '') = ''
+        AND result->'rejected' IS DISTINCT FROM 'true'::jsonb
+        AND result->'expired' IS DISTINCT FROM 'true'::jsonb) AS tiebreaks
+FROM concord.findings
+GROUP BY severity
+`
+
+type FindingCountsRow struct {
+	Severity  string
+	Total     int64
+	Fast      int64
+	Tiebreaks int64
+}
+
+func (q *Queries) FindingCounts(ctx context.Context) ([]FindingCountsRow, error) {
+	rows, err := q.db.Query(ctx, findingCounts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []FindingCountsRow{}
+	for rows.Next() {
+		var i FindingCountsRow
+		if err := rows.Scan(
+			&i.Severity,
+			&i.Total,
+			&i.Fast,
+			&i.Tiebreaks,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getFinding = `-- name: GetFinding :one
 SELECT id, severity, artifact, repo, source, path, agent, result, created_at FROM concord.findings WHERE id = $1
 `
@@ -108,6 +152,56 @@ func (q *Queries) ListFindings(ctx context.Context, arg ListFindingsParams) ([]C
 			&i.Agent,
 			&i.Result,
 			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIncidents = `-- name: ListIncidents :many
+SELECT artifact, count(*) AS finding_count, max(created_at)::timestamptz AS last_seen,
+    (array_agg(severity ORDER BY array_position(
+        ARRAY['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'], severity)))[1]::text AS max_severity,
+    count(*) FILTER (WHERE path = 'ai_path'
+        AND result->'auto_resolved' = 'false'::jsonb
+        AND coalesce(result->>'approved_by', '') = ''
+        AND result->'rejected' IS DISTINCT FROM 'true'::jsonb
+        AND result->'expired' IS DISTINCT FROM 'true'::jsonb) AS unresolved
+FROM concord.findings
+GROUP BY artifact
+ORDER BY min(array_position(ARRAY['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'], severity)),
+    finding_count DESC, last_seen DESC, artifact
+LIMIT $1
+`
+
+type ListIncidentsRow struct {
+	Artifact     string
+	FindingCount int64
+	LastSeen     pgtype.Timestamptz
+	MaxSeverity  string
+	Unresolved   int64
+}
+
+func (q *Queries) ListIncidents(ctx context.Context, rowLimit int32) ([]ListIncidentsRow, error) {
+	rows, err := q.db.Query(ctx, listIncidents, rowLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListIncidentsRow{}
+	for rows.Next() {
+		var i ListIncidentsRow
+		if err := rows.Scan(
+			&i.Artifact,
+			&i.FindingCount,
+			&i.LastSeen,
+			&i.MaxSeverity,
+			&i.Unresolved,
 		); err != nil {
 			return nil, err
 		}

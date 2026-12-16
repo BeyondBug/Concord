@@ -67,7 +67,7 @@ def _client_urls(text: str) -> set[str]:
     return urls
 
 
-@pytest.mark.parametrize("source", ["api/templates/dashboard.html", "concord_cli/main.py"])
+@pytest.mark.parametrize("source", ["api/templates/dashboard.html", "concord_cli/main.py", "web/index.html"])
 def test_every_route_the_clients_call_is_in_the_spec(source):
     urls = _client_urls((ROOT / source).read_text(encoding="utf-8"))
     assert urls, f"no API calls found in {source}; the extraction regex is stale"
