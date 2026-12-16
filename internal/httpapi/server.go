@@ -2,14 +2,13 @@
 package httpapi
 
 import (
-	"crypto/subtle"
 	"encoding/json"
 	"log"
 	"net/http"
 	"net/url"
 	"strconv"
-	"strings"
 
+	"github.com/BeyondBug/Concord/internal/auth"
 	"github.com/BeyondBug/Concord/internal/store/db"
 	"github.com/BeyondBug/Concord/web"
 )
@@ -20,48 +19,30 @@ type server struct {
 }
 
 // NewHandler wires the read routes to a PostgreSQL query set.
-func NewHandler(queries *db.Queries, apiKey, provider string) http.Handler {
+func NewHandler(queries *db.Queries, authentication *auth.Authenticator, provider string) http.Handler {
 	api := server{queries: queries, provider: provider}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", web.Dashboard)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{
-			"status": "ok", "service": "concord", "version": "0.1.0", "auth_enforced": apiKey != "",
+			"status": "ok", "service": "concord", "version": "0.1.0", "auth_enforced": true,
 		})
 	})
 	mux.HandleFunc("GET /version", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"service": "concord", "version": "0.1.0"})
 	})
 
-	read := func(pattern string, handler http.HandlerFunc) {
-		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
-			if apiKey != "" && !matchesKey(r, apiKey) {
-				w.Header().Set("WWW-Authenticate", "Bearer")
-				problem(w, http.StatusUnauthorized, "Missing or invalid API key")
-				return
-			}
-			handler(w, r)
-		})
+	protected := func(pattern string, role auth.Role, handler http.HandlerFunc) {
+		mux.HandleFunc(pattern, authentication.Require(role, handler))
 	}
-	read("GET /findings/{$}", api.listFindings)
-	read("GET /findings/severity", api.severityBreakdown)
-	read("GET /findings/incidents", api.listIncidents)
-	read("GET /findings/{finding_id}", api.getFinding)
-	read("GET /findings/{finding_id}/detail", api.getFindingDetail)
-	read("GET /audit/{$}", api.listAudit)
-	read("GET /agents/{$}", listAgents)
+	protected("GET /findings/{$}", auth.Viewer, api.listFindings)
+	protected("GET /findings/severity", auth.Viewer, api.severityBreakdown)
+	protected("GET /findings/incidents", auth.Viewer, api.listIncidents)
+	protected("GET /findings/{finding_id}", auth.Viewer, api.getFinding)
+	protected("GET /findings/{finding_id}/detail", auth.Viewer, api.getFindingDetail)
+	protected("GET /audit/{$}", auth.Viewer, api.listAudit)
+	protected("GET /agents/{$}", auth.Viewer, listAgents)
 	return mux
-}
-
-func matchesKey(r *http.Request, expected string) bool {
-	key := strings.TrimSpace(r.Header.Get("X-API-Key"))
-	if r.Header.Get("X-API-Key") == "" {
-		scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
-		if strings.EqualFold(scheme, "Bearer") {
-			key = strings.TrimSpace(token)
-		}
-	}
-	return subtle.ConstantTimeCompare([]byte(key), []byte(expected)) == 1
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {

@@ -43,7 +43,13 @@
   <main>
     <h1>Security dashboard</h1>
     <form id="credentials" hidden>
-      <label for="api-key">API key</label><input id="api-key" type="password" autocomplete="off" required>
+      <label for="credential-type">Credential type</label>
+      <select id="credential-type">
+        <option value="key">API key</option>
+        <option value="oidc">OIDC access token</option>
+      </select>
+      <label for="credential">Credential</label>
+      <input id="credential" type="password" autocomplete="off" required>
       <button>Connect</button>
     </form>
     <nav aria-label="Dashboard views">
@@ -71,18 +77,22 @@
   <script>
     const byID = id => document.getElementById(id);
     const routes = {findings: '/findings/', incidents: '/findings/incidents', audit: '/audit/', agents: '/agents/'};
-    let apiKey = '';
+    let credential = '';
+    let credentialType = 'key';
     let view = 'findings';
     let loadSequence = 0;
     let detailSequence = 0;
 
     async function request(route) {
-      const headers = apiKey ? {'X-API-Key': apiKey} : {};
+      const headers = {};
+      if (credential && credentialType === 'key') headers['X-API-Key'] = credential;
+      if (credential && credentialType === 'oidc') headers.Authorization = 'Bearer ' + credential;
       const response = await fetch(route, {headers, cache: 'no-store', redirect: 'error'});
       if (response.status === 401) {
         byID('credentials').hidden = false;
-        throw new Error('Enter a valid API key to view Concord data.');
+        throw new Error('Enter a valid credential to view Concord data.');
       }
+      if (response.status === 403) throw new Error('This credential needs at least the viewer role.');
       if (!response.ok) throw new Error('Could not load Concord data. Try again.');
       return response.json();
     }
@@ -202,15 +212,16 @@
     for (const filter of ['severity', 'path']) byID(filter).addEventListener('change', load);
     byID('credentials').addEventListener('submit', event => {
       event.preventDefault();
-      apiKey = byID('api-key').value;
-      byID('api-key').value = '';
+      credential = byID('credential').value.trim();
+      credentialType = byID('credential-type').value;
+      byID('credential').value = '';
       load();
     });
 
     request('/health').then(health => {
       byID('service').textContent = 'Online · ' + health.version;
       byID('credentials').hidden = !health.auth_enforced;
-      if (health.auth_enforced) byID('status').textContent = 'Enter an API key to view Concord data.';
+      if (health.auth_enforced) byID('status').textContent = 'Enter an API key or OIDC access token to view Concord data.';
       else load();
     }).catch(() => { byID('service').textContent = 'Unavailable'; });
   </script>

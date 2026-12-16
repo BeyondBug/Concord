@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"crypto/rand"
 	"strings"
 	"testing"
 )
@@ -43,6 +44,9 @@ func TestRun(t *testing.T) {
 
 func TestServeArguments(t *testing.T) {
 	t.Setenv("CONCORD_API_KEY", "")
+	t.Setenv("CONCORD_API_KEYS", "")
+	t.Setenv("CONCORD_OIDC_ISSUER", "")
+	t.Setenv("CONCORD_OIDC_AUDIENCE", "")
 	t.Setenv("CONCORD_DATABASE_URL", "")
 	cases := []struct {
 		args   []string
@@ -53,8 +57,7 @@ func TestServeArguments(t *testing.T) {
 		{[]string{"--unknown"}, 2, "flag provided but not defined"},
 		{[]string{"extra"}, 2, "serve accepts flags only"},
 		{[]string{"--listen", "bad-address"}, 2, "listen address must include"},
-		{[]string{"--listen", "0.0.0.0:0"}, 2, "CONCORD_API_KEY is required"},
-		{[]string{"--listen", "127.0.0.1:0"}, 1, "PostgreSQL connection string is required"},
+		{[]string{"--listen", "127.0.0.1:0"}, 1, "configure CONCORD_API_KEY"},
 	}
 	for _, tc := range cases {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
@@ -64,5 +67,18 @@ func TestServeArguments(t *testing.T) {
 				t.Fatalf("status = %d, stderr = %q", status, stderr.String())
 			}
 		})
+	}
+}
+
+func TestServeRequiresDatabase(t *testing.T) {
+	t.Setenv("CONCORD_API_KEY", rand.Text())
+	t.Setenv("CONCORD_API_KEYS", "")
+	t.Setenv("CONCORD_OIDC_ISSUER", "")
+	t.Setenv("CONCORD_OIDC_AUDIENCE", "")
+	t.Setenv("CONCORD_DATABASE_URL", "")
+	var stdout, stderr bytes.Buffer
+	status := Run(t.Context(), []string{"serve", "--listen", "127.0.0.1:0"}, &stdout, &stderr)
+	if status != 1 || !strings.Contains(stderr.String(), "PostgreSQL connection string is required") {
+		t.Fatalf("status = %d, stderr = %q", status, stderr.String())
 	}
 }

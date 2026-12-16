@@ -53,6 +53,20 @@ def test_spec_only_promises_what_is_served():
             assert (path, method) in served, f"{method} {path} is in the spec but not served"
 
 
+def test_go_routes_enforce_the_documented_roles():
+    source = (ROOT / "internal/httpapi/server.go").read_text(encoding="utf-8")
+    actual = {
+        (path.removesuffix("{$}"), method.lower()): role.lower()
+        for method, path, role in re.findall(r'protected\("(\w+) ([^"\s]+)", auth\.(\w+),', source)
+    }
+    expected = {
+        (path, method): op["x-concord-role"]
+        for path, method, op in _spec_ops()
+        if op.get("x-concord-go-issue") and "x-concord-role" in op
+    }
+    assert actual == expected
+
+
 def _template_regex(path: str) -> re.Pattern:
     return re.compile("^" + re.sub(r"\\{[^/]+?\\}", "[^/]+", re.escape(path)) + "$")
 

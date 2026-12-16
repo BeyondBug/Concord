@@ -148,6 +148,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/FindingList"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
   /findings/severity:
@@ -171,6 +172,7 @@ paths:
                     type: object
                     additionalProperties: {type: integer, minimum: 0}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
 
   /findings/incidents:
     get:
@@ -198,6 +200,7 @@ paths:
                     items: {$ref: "#/components/schemas/Incident"}
                   total: {type: integer, minimum: 0}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
   /findings/{finding_id}:
@@ -217,6 +220,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/Finding"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
         "422": {$ref: "#/components/responses/ValidationError"}
     patch:
@@ -260,6 +264,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/FindingDetail"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
@@ -600,6 +605,7 @@ paths:
                     items: {$ref: "#/components/schemas/AuditEntry"}
                   total: {type: integer, minimum: 0}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
   /audit/verify:
@@ -634,6 +640,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/AgentList"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
 
 components:
   securitySchemes:
@@ -642,14 +649,16 @@ components:
       in: header
       name: X-API-Key
       description: |
-        Machine credential. Today one shared key from CONCORD_API_KEY; from
-        step 9 each key carries a role (viewer, triager or admin).
+        Machine credential. Go keys configured in CONCORD_API_KEYS carry
+        viewer, triager, or admin roles. The legacy CONCORD_API_KEY serves as
+        an admin credential in Go and as the shared key in Python.
     bearer:
       type: http
       scheme: bearer
       description: |
-        The same API key as `Authorization: Bearer <key>`, or (step 9) an OIDC
-        access token for a human, whose role comes from the identity provider.
+        Accepts a machine API key as a bearer credential. The Go server
+        also accepts a signed OIDC access token with the Concord audience
+        and a role claim issued by the configured identity provider.
 
   parameters:
     FindingId:
