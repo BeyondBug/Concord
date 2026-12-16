@@ -51,6 +51,7 @@ paths:
     get:
       tags: [health]
       operationId: dashboard
+      x-concord-go-issue: 59
       summary: Web dashboard (HTML)
       security: []
       x-concord-status: current
@@ -66,6 +67,7 @@ paths:
     get:
       tags: [health]
       operationId: health
+      x-concord-go-issue: 59
       summary: Liveness and auth posture
       security: []
       x-concord-status: current
@@ -80,6 +82,7 @@ paths:
     get:
       tags: [health]
       operationId: version
+      x-concord-go-issue: 59
       summary: Service version
       security: []
       x-concord-status: current
@@ -119,6 +122,7 @@ paths:
     get:
       tags: [findings]
       operationId: listFindings
+      x-concord-go-issue: 59
       summary: Recent findings with summary stats
       x-concord-status: changed
       x-concord-issue: 67
@@ -150,6 +154,7 @@ paths:
     get:
       tags: [findings]
       operationId: severityBreakdown
+      x-concord-go-issue: 59
       summary: Finding counts by severity
       x-concord-status: current
       x-concord-role: viewer
@@ -171,6 +176,7 @@ paths:
     get:
       tags: [findings]
       operationId: listIncidents
+      x-concord-go-issue: 59
       summary: Findings grouped by affected artifact
       x-concord-status: current
       x-concord-role: viewer
@@ -200,6 +206,7 @@ paths:
     get:
       tags: [findings]
       operationId: getFinding
+      x-concord-go-issue: 59
       summary: One finding
       x-concord-status: current
       x-concord-role: viewer
@@ -242,6 +249,7 @@ paths:
     get:
       tags: [findings]
       operationId: getFindingDetail
+      x-concord-go-issue: 59
       summary: A finding with its agents and audit timeline
       x-concord-status: current
       x-concord-role: viewer
@@ -565,6 +573,7 @@ paths:
     get:
       tags: [audit]
       operationId: listAudit
+      x-concord-go-issue: 59
       summary: The audit trail, newest first
       x-concord-status: changed
       x-concord-issue: 61
@@ -614,6 +623,7 @@ paths:
     get:
       tags: [agents]
       operationId: listAgents
+      x-concord-go-issue: 59
       summary: Domain agents and whether each one can run
       x-concord-status: current
       x-concord-role: viewer

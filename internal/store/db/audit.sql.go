@@ -46,6 +46,38 @@ func (q *Queries) AppendAudit(ctx context.Context, arg AppendAuditParams) (Conco
 	return i, err
 }
 
+const findingTimeline = `-- name: FindingTimeline :many
+SELECT id, finding_id, path, reason, agent, correlation_id, created_at FROM concord.audit WHERE finding_id = $1 ORDER BY id
+`
+
+func (q *Queries) FindingTimeline(ctx context.Context, findingID string) ([]ConcordAudit, error) {
+	rows, err := q.db.Query(ctx, findingTimeline, findingID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ConcordAudit{}
+	for rows.Next() {
+		var i ConcordAudit
+		if err := rows.Scan(
+			&i.ID,
+			&i.FindingID,
+			&i.Path,
+			&i.Reason,
+			&i.Agent,
+			&i.CorrelationID,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listAudit = `-- name: ListAudit :many
 SELECT id, finding_id, path, reason, agent, correlation_id, created_at FROM concord.audit
 WHERE ($1::text IS NULL OR finding_id = $1)

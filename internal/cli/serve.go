@@ -1,0 +1,106 @@
+package cli
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/BeyondBug/Concord/internal/httpapi"
+	"github.com/BeyondBug/Concord/internal/store"
+	"github.com/BeyondBug/Concord/internal/store/db"
+	"github.com/jackc/pgx/v5/stdlib"
+)
+
+func serve(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("concord serve", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	listen := flags.String("listen", "127.0.0.1:8080", "HTTP listen address")
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	if flags.NArg() != 0 {
+		fmt.Fprintln(stderr, "serve accepts flags only")
+		return 2
+	}
+	host, _, err := net.SplitHostPort(*listen)
+	if err != nil {
+		fmt.Fprintln(stderr, "listen address must include a host and port")
+		return 2
+	}
+	apiKey := strings.TrimSpace(os.Getenv("CONCORD_API_KEY"))
+	address, _ := netip.ParseAddr(host)
+	if apiKey == "" && !address.IsLoopback() {
+		fmt.Fprintln(stderr, "CONCORD_API_KEY is required for a listen address outside loopback")
+		return 2
+	}
+	if err := runServer(ctx, *listen, os.Getenv("CONCORD_DATABASE_URL"), apiKey, stdout); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	return 0
+}
+
+func runServer(ctx context.Context, address, dsn, apiKey string, stdout io.Writer) error {
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+
+	startup, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	pool, err := store.Open(startup, dsn)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
+	migrationDB := stdlib.OpenDBFromPool(pool)
+	defer migrationDB.Close()
+	migrator, err := store.NewMigrator(migrationDB)
+	if err != nil {
+		return fmt.Errorf("configure migrations: %w", err)
+	}
+	if _, err := migrator.Up(startup); err != nil {
+		return fmt.Errorf("apply migrations: %w", err)
+	}
+	cancel()
+
+	provider := os.Getenv("LLM_PROVIDER")
+	if provider == "" {
+		provider = "ollama"
+	}
+	server := &http.Server{
+		Handler:           httpapi.NewHandler(db.New(pool), apiKey, provider),
+		ReadHeaderTimeout: 5 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(listener) }()
+	fmt.Fprintf(stdout, "Concord listening on %s\n", listener.Addr())
+
+	select {
+	case err := <-done:
+		return err
+	case <-ctx.Done():
+		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := server.Shutdown(shutdown); err != nil {
+			_ = server.Close()
+			return err
+		}
+		return nil
+	}
+}
