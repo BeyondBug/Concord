@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/BeyondBug/Concord/internal/auth"
 	"github.com/BeyondBug/Concord/internal/httpapi"
 	"github.com/BeyondBug/Concord/internal/store"
 	"github.com/BeyondBug/Concord/internal/store/db"
@@ -60,7 +61,20 @@ func TestGoReadContract(t *testing.T) {
 	}
 
 	key := rand.Text()
-	server := httptest.NewServer(httpapi.NewHandler(queries, key, "ollama"))
+	credentials := map[auth.Role]string{auth.Viewer: key, auth.Triager: rand.Text(), auth.Admin: rand.Text()}
+	var keys []map[string]string
+	for role, credential := range credentials {
+		keys = append(keys, map[string]string{"id": string(role), "role": string(role), "key": credential})
+	}
+	encoded, err := json.Marshal(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	authentication, err := auth.New(ctx, auth.Config{KeysJSON: string(encoded)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(httpapi.NewHandler(queries, authentication, "ollama"))
 	defer server.Close()
 
 	cases := []struct {
@@ -104,7 +118,15 @@ func TestGoReadContract(t *testing.T) {
 		})
 	}
 
+	for _, path := range []string{"/findings/", "/findings/severity", "/findings/incidents",
+		"/findings/F-1", "/findings/F-1/detail", "/audit/", "/agents/"} {
+		readRequest(t, server, path, "", "", 401)
+		for _, credential := range credentials {
+			readRequest(t, server, path, "X-API-Key", credential, 200)
+		}
+	}
 	readRequest(t, server, "/health", "", "", 200)
+	readRequest(t, server, "/version", "", "", 200)
 	readRequest(t, server, "/findings/", "", "", 401)
 	readRequest(t, server, "/findings/", "X-API-Key", rand.Text(), 401)
 	readRequest(t, server, "/audit/", "Authorization", "Bearer "+key, 200)
