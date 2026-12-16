@@ -16,6 +16,16 @@ type ConcordAudit struct {
 	Agent         pgtype.Text
 	CorrelationID string
 	CreatedAt     pgtype.Timestamptz
+	Actor         []byte
+	ChainPosition int64
+	PrevHash      string
+	Hash          string
+}
+
+type ConcordAuditHead struct {
+	Singleton    bool
+	LastPosition int64
+	LastHash     string
 }
 
 type ConcordFinding struct {

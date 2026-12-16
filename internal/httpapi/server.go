@@ -41,6 +41,7 @@ func NewHandler(queries *db.Queries, authentication *auth.Authenticator, provide
 	protected("GET /findings/{finding_id}", auth.Viewer, api.getFinding)
 	protected("GET /findings/{finding_id}/detail", auth.Viewer, api.getFindingDetail)
 	protected("GET /audit/{$}", auth.Viewer, api.listAudit)
+	protected("GET /audit/verify", auth.Admin, api.verifyAudit)
 	protected("GET /agents/{$}", auth.Viewer, listAgents)
 	return mux
 }
