@@ -83,6 +83,7 @@ func TestGoReadContract(t *testing.T) {
 		{"/audit/?finding_id=F-1", 200, map[string]any{"total": 2, "entries.0.reason": "TIEBREAK"}},
 		{"/agents/", 200, map[string]any{"active": 0, "blocked": 5, "agents.0.status": "blocked"}},
 		{"/findings/?limit=0", 422, map[string]any{"detail": "Invalid limit"}},
+		{"/findings/?limit=4294967297", 422, map[string]any{"detail": "Invalid limit"}},
 		{"/findings/?severity=unknown", 422, map[string]any{"detail": "Invalid severity"}},
 		{"/findings/?path=unknown", 422, map[string]any{"detail": "Invalid path"}},
 		{"/audit/?finding_id=%20", 422, map[string]any{"detail": "Invalid finding ID"}},
@@ -105,6 +106,7 @@ func TestGoReadContract(t *testing.T) {
 
 	readRequest(t, server, "/health", "", "", 200)
 	readRequest(t, server, "/findings/", "", "", 401)
+	readRequest(t, server, "/findings/", "X-API-Key", rand.Text(), 401)
 	readRequest(t, server, "/audit/", "Authorization", "Bearer "+key, 200)
 	response := readRequest(t, server, "/", "", "", 200)
 	page, err := io.ReadAll(response.Body)

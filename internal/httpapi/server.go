@@ -2,7 +2,6 @@
 package httpapi
 
 import (
-	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
 	"log"
@@ -34,10 +33,9 @@ func NewHandler(queries *db.Queries, apiKey, provider string) http.Handler {
 		writeJSON(w, http.StatusOK, map[string]string{"service": "concord", "version": "0.1.0"})
 	})
 
-	keyHash := sha256.Sum256([]byte(apiKey))
 	read := func(pattern string, handler http.HandlerFunc) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
-			if apiKey != "" && !matchesKey(r, keyHash) {
+			if apiKey != "" && !matchesKey(r, apiKey) {
 				w.Header().Set("WWW-Authenticate", "Bearer")
 				problem(w, http.StatusUnauthorized, "Missing or invalid API key")
 				return
@@ -55,7 +53,7 @@ func NewHandler(queries *db.Queries, apiKey, provider string) http.Handler {
 	return mux
 }
 
-func matchesKey(r *http.Request, expected [sha256.Size]byte) bool {
+func matchesKey(r *http.Request, expected string) bool {
 	key := strings.TrimSpace(r.Header.Get("X-API-Key"))
 	if r.Header.Get("X-API-Key") == "" {
 		scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
@@ -63,8 +61,7 @@ func matchesKey(r *http.Request, expected [sha256.Size]byte) bool {
 			key = strings.TrimSpace(token)
 		}
 	}
-	provided := sha256.Sum256([]byte(key))
-	return subtle.ConstantTimeCompare(provided[:], expected[:]) == 1
+	return subtle.ConstantTimeCompare([]byte(key), []byte(expected)) == 1
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {
@@ -95,8 +92,8 @@ func queryLimit(w http.ResponseWriter, r *http.Request, fallback, maximum int32)
 	if !values.Has("limit") {
 		return values, fallback, true
 	}
-	limit, err := strconv.Atoi(values.Get("limit"))
-	if err != nil || limit < 1 || limit > int(maximum) {
+	limit, err := strconv.ParseInt(values.Get("limit"), 10, 32)
+	if err != nil || limit < 1 || limit > int64(maximum) {
 		problem(w, http.StatusUnprocessableEntity, "Invalid limit")
 		return nil, 0, false
 	}
