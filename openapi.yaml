@@ -534,6 +534,7 @@ paths:
     post:
       tags: [ingest]
       operationId: ingestSarif
+      x-concord-go-issue: 66
       summary: Push findings from any tool as SARIF 2.1.0
       x-concord-status: planned
       x-concord-issue: 66
@@ -556,7 +557,7 @@ paths:
             schema: {$ref: "#/components/schemas/SarifLog"}
       responses:
         "202":
-          description: Queued for triage.
+          description: Stored as findings pending triage. The job is already finished; read it for the finding IDs.
           content:
             application/json:
               schema:
@@ -571,6 +572,7 @@ paths:
               schema: {$ref: "#/components/schemas/Error"}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
         "413":
           description: The log is larger than the configured limit.
           content:

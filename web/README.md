@@ -27,8 +27,21 @@ container per scanner, with no network, a read-only source and CPU, memory and
 time limits. It needs access to a Docker daemon and should run as a non-root
 user. Semgrep reads its rules from `CONCORD_SEMGREP_RULES` (a YAML file); when
 that is unset the worker downloads the `p/default` registry ruleset once at
-start, outside the sandbox. Results are logged until findings are stored
-(step 16).
+start, outside the sandbox. Each violation becomes one finding with a
+stable fingerprint, pending triage.
+
+Any other tool can push results as SARIF 2.1.0 (up to 20 MiB) with a
+`triager` credential:
+
+```sh
+curl -X POST -H "X-API-Key: $KEY" -H 'Content-Type: application/sarif+json' \
+  --data-binary @results.sarif \
+  "http://127.0.0.1:8080/ingest/sarif?repository=owner/repo&commit=$SHA"
+```
+
+Pushing the same log again updates the existing findings instead of adding
+copies. Change a finding's state or assignee with `PATCH /findings/{id}`;
+every change is audited with the actor.
 
 ## Credentials and roles
 

@@ -67,6 +67,7 @@ func NewHandler(config Config) http.Handler {
 	protected("GET /audit/verify", auth.Admin, api.verifyAudit)
 	protected("GET /agents/{$}", auth.Viewer, listAgents)
 	protected("GET /jobs/{job_id}", auth.Viewer, api.getJob)
+	protected("POST /ingest/sarif", auth.Triager, api.ingestSarif)
 	if api.enqueue != nil {
 		mux.HandleFunc("POST /events/github", api.githubWebhook)
 	}
