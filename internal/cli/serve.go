@@ -135,6 +135,7 @@ func runServer(ctx context.Context, address, dsn string, authentication *auth.Au
 		Handler: httpapi.NewHandler(httpapi.Config{
 			Pool: pool, Queries: db.New(pool), Auth: authentication, Provider: provider,
 			WebhookSecret: secret, GitHosts: gitHosts(), Triage: triageConfig,
+			GitHub: httpapi.GitHub{Token: os.Getenv("GITHUB_TOKEN"), API: os.Getenv("CONCORD_GITHUB_API_URL")},
 			Enqueue: func(ctx context.Context, repository, cloneURL, sha string) (db.ConcordJob, error) {
 				return queue.Enqueue(ctx, pool, inserter, repository, cloneURL, sha)
 			},

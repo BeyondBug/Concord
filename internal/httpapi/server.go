@@ -27,6 +27,7 @@ type Config struct {
 	GitHosts []string
 	Enqueue  Enqueue
 	Triage   findings.TriageConfig
+	GitHub   GitHub
 }
 
 type server struct {
@@ -37,6 +38,7 @@ type server struct {
 	gitHosts      []string
 	enqueue       Enqueue
 	triage        findings.TriageConfig
+	github        GitHub
 }
 
 // NewHandler wires the API routes and the dashboard.
@@ -44,7 +46,7 @@ func NewHandler(config Config) http.Handler {
 	authentication := config.Auth
 	api := server{
 		pool: config.Pool, queries: config.Queries, provider: config.Provider, webhookSecret: config.WebhookSecret,
-		gitHosts: config.GitHosts, enqueue: config.Enqueue, triage: config.Triage,
+		gitHosts: config.GitHosts, enqueue: config.Enqueue, triage: config.Triage, github: config.GitHub,
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", web.Dashboard)
@@ -71,6 +73,10 @@ func NewHandler(config Config) http.Handler {
 	protected("GET /agents/{$}", auth.Viewer, listAgents)
 	protected("GET /jobs/{job_id}", auth.Viewer, api.getJob)
 	protected("POST /ingest/sarif", auth.Triager, api.ingestSarif)
+	protected("GET /events/approvals/pending", auth.Viewer, api.listPendingApprovals)
+	protected("POST /events/findings/{finding_id}/approve/{agent}", auth.Triager, api.approveFinding)
+	protected("POST /events/findings/{finding_id}/reject", auth.Triager, api.rejectFinding)
+	protected("POST /events/approvals/expire", auth.Admin, api.expireApprovals)
 	if api.enqueue != nil {
 		mux.HandleFunc("POST /events/github", api.githubWebhook)
 	}

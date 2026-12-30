@@ -273,6 +273,7 @@ paths:
     get:
       tags: [approvals]
       operationId: listPendingApprovals
+      x-concord-go-issue: 69
       summary: AI-path findings waiting for a human tiebreak
       x-concord-status: current
       x-concord-role: viewer
@@ -303,6 +304,7 @@ paths:
     post:
       tags: [approvals]
       operationId: approveFinding
+      x-concord-go-issue: 69
       summary: Resolve a tiebreak by choosing the winning agent
       x-concord-status: changed
       x-concord-issue: 69
@@ -336,6 +338,7 @@ paths:
     post:
       tags: [approvals]
       operationId: rejectFinding
+      x-concord-go-issue: 69
       summary: Reject a pending finding
       x-concord-status: changed
       x-concord-issue: 69
@@ -361,6 +364,7 @@ paths:
     post:
       tags: [approvals]
       operationId: expireApprovals
+      x-concord-go-issue: 69
       summary: Expire pending approvals older than a cutoff
       x-concord-status: changed
       x-concord-issue: 69
