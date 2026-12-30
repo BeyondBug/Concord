@@ -60,6 +60,15 @@ Findings that already carry a `concord:` tag are skipped, so running it again
 (for example from cron) only handles new findings. Tested against DefectDojo
 3.6.300 in CI.
 
+## HolmesGPT witness
+
+Set `HOLMESGPT_URL` (and optionally `HOLMESGPT_MODEL`) for the worker to let
+HolmesGPT corroborate close calls from live observability. It never gives its
+own verdict: it only adds the paper's `e_k` to the agents whose claim it
+confirms with real tool results. See `docs/scoring.md`. Plaintext `http://` is
+only accepted to loopback (a port-forward) unless
+`CONCORD_ALLOW_INSECURE_TRANSPORT=1`.
+
 ## Tiebreaks
 
 When two agents disagree, the finding waits for a human. A `triager` resolves

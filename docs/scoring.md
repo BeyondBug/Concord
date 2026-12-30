@@ -23,6 +23,15 @@ simulation (`20261015`), not from this code.
   (Stage 3) every escalation ends as `OWNER` or `AGREED`.
 - No rule has a benchmark precision yet (step 24), so a real disagreement
   would go to human review.
+- The witness `e_k` comes from HolmesGPT when `HOLMESGPT_URL` is set (worker
+  and DefectDojo sync only, not SARIF ingest). It is asked once per artifact,
+  and only when eligible verdicts disagree, because when all agree the result
+  is `AGREED` whatever `e` is. HolmesGPT gets each risky agent's claim and
+  evidence and names the agents whose claim the running system confirms.
+  `e_k = 1` only for a named agent and only if at least one of HolmesGPT's tool
+  calls returned data. A model claim with no observation behind it counts as
+  `0`. The answer, or the error, is stored on the finding under `witness`. A
+  failing HolmesGPT leaves every `e_k = 0` and never fails triage.
 
 ## Triage gate (Algorithm 1, Equation 1)
 

@@ -15,6 +15,7 @@ import (
 
 	"github.com/BeyondBug/Concord/internal/auth"
 	"github.com/BeyondBug/Concord/internal/findings"
+	"github.com/BeyondBug/Concord/internal/holmes"
 	"github.com/BeyondBug/Concord/internal/httpapi"
 	"github.com/BeyondBug/Concord/internal/queue"
 	"github.com/BeyondBug/Concord/internal/scan"
@@ -65,6 +66,7 @@ func serve(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
+	triageConfig.Witness = nil // SARIF ingest triages inside the request; only the worker waits for HolmesGPT
 	if err := runServer(ctx, *listen, os.Getenv("CONCORD_DATABASE_URL"), authentication, []byte(secret), triageConfig, stdout); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -212,9 +214,14 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// triageFromEnv reads θ from CONCORD_TRIAGE_THETA (default HIGH).
+// triageFromEnv reads θ from CONCORD_TRIAGE_THETA (default HIGH) and the
+// optional HolmesGPT witness from HOLMESGPT_URL (and HOLMESGPT_MODEL).
 func triageFromEnv() (findings.TriageConfig, error) {
 	config := findings.DefaultTriage
+	if url := os.Getenv("HOLMESGPT_URL"); url != "" {
+		config.Witness = holmes.Client{URL: url, Model: os.Getenv("HOLMESGPT_MODEL"),
+			AllowHTTP: os.Getenv("CONCORD_ALLOW_INSECURE_TRANSPORT") == "1"}
+	}
 	if theta := strings.ToUpper(strings.TrimSpace(os.Getenv("CONCORD_TRIAGE_THETA"))); theta != "" {
 		if !triage.ValidSeverity(theta) {
 			return config, fmt.Errorf("CONCORD_TRIAGE_THETA must be a severity, got %q", theta)
