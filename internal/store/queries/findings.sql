@@ -79,3 +79,29 @@ WHERE repo = sqlc.arg(repo) AND artifact = sqlc.arg(artifact)
 -- name: SetFindingDecision :exec
 UPDATE concord.findings SET path = sqlc.arg(path), agent = sqlc.narg(agent), result = sqlc.arg(result)
 WHERE id = sqlc.arg(id);
+
+-- name: PendingApprovals :many
+SELECT * FROM concord.findings
+WHERE path = 'ai_path' AND result->'needs_approval' = 'true'::jsonb
+ORDER BY created_at DESC, id DESC
+LIMIT sqlc.arg(row_limit);
+
+-- name: FinalizeFinding :one
+-- The one conditional write behind approve, reject and expire: it succeeds
+-- only while the finding still waits for a human, so exactly one request wins.
+UPDATE concord.findings
+SET result = result || sqlc.arg(patch)::jsonb || '{"needs_approval": false}'::jsonb,
+    agent = coalesce(sqlc.narg(agent), agent)
+WHERE id = sqlc.arg(id) AND path = 'ai_path' AND result->'needs_approval' = 'true'::jsonb
+  AND (sqlc.narg(agent)::text IS NULL OR jsonb_exists(result->'agents', sqlc.narg(agent)::text))
+RETURNING *;
+
+-- name: ExpireFindings :many
+UPDATE concord.findings
+SET result = result || '{"expired": true, "needs_approval": false}'::jsonb
+WHERE path = 'ai_path' AND result->'needs_approval' = 'true'::jsonb
+  AND created_at < now() - make_interval(secs => sqlc.arg(max_age_seconds)::float8)
+RETURNING id, path;
+
+-- name: SetFindingResultField :exec
+UPDATE concord.findings SET result = result || sqlc.arg(patch)::jsonb WHERE id = sqlc.arg(id);

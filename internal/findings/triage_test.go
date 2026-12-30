@@ -21,8 +21,8 @@ func TestTriageGateAndArbitration(t *testing.T) {
 	ctx := t.Context()
 	q := db.New(pool)
 	results := []sarif.Result{
-		{Tool: "checkov", RuleID: "CKV2_AWS_6", Level: "error", File: "s3.tf", StartLine: 4},  // escalates: HIGH
-		{Tool: "trivy", RuleID: "AWS-0086", Level: "error", File: "s3.tf", StartLine: 4},      // same place, same class
+		{Tool: "checkov", RuleID: "CKV2_AWS_6", Level: "error", File: "s3.tf", StartLine: 4}, // escalates: HIGH
+		{Tool: "trivy", RuleID: "AWS-0086", Level: "error", File: "s3.tf", StartLine: 4},     // same place, same class
 		{Tool: "trivy", RuleID: "CVE-2022-0778", Level: "warning", File: "go.mod", StartLine: 7, Message: cveMessage},
 		{Tool: "semgrep", RuleID: "python.sqli", Level: "error", File: "app.py", StartLine: 10},
 	}

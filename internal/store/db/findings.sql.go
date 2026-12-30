@@ -62,6 +62,81 @@ func (q *Queries) CreateFinding(ctx context.Context, arg CreateFindingParams) (C
 	return i, err
 }
 
+const expireFindings = `-- name: ExpireFindings :many
+UPDATE concord.findings
+SET result = result || '{"expired": true, "needs_approval": false}'::jsonb
+WHERE path = 'ai_path' AND result->'needs_approval' = 'true'::jsonb
+  AND created_at < now() - make_interval(secs => $1::float8)
+RETURNING id, path
+`
+
+type ExpireFindingsRow struct {
+	ID   string
+	Path string
+}
+
+func (q *Queries) ExpireFindings(ctx context.Context, maxAgeSeconds float64) ([]ExpireFindingsRow, error) {
+	rows, err := q.db.Query(ctx, expireFindings, maxAgeSeconds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ExpireFindingsRow{}
+	for rows.Next() {
+		var i ExpireFindingsRow
+		if err := rows.Scan(&i.ID, &i.Path); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const finalizeFinding = `-- name: FinalizeFinding :one
+UPDATE concord.findings
+SET result = result || $1::jsonb || '{"needs_approval": false}'::jsonb,
+    agent = coalesce($2, agent)
+WHERE id = $3 AND path = 'ai_path' AND result->'needs_approval' = 'true'::jsonb
+  AND ($2::text IS NULL OR jsonb_exists(result->'agents', $2::text))
+RETURNING id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at
+`
+
+type FinalizeFindingParams struct {
+	Patch []byte
+	Agent pgtype.Text
+	ID    string
+}
+
+// The one conditional write behind approve, reject and expire: it succeeds
+// only while the finding still waits for a human, so exactly one request wins.
+func (q *Queries) FinalizeFinding(ctx context.Context, arg FinalizeFindingParams) (ConcordFinding, error) {
+	row := q.db.QueryRow(ctx, finalizeFinding, arg.Patch, arg.Agent, arg.ID)
+	var i ConcordFinding
+	err := row.Scan(
+		&i.ID,
+		&i.Severity,
+		&i.Artifact,
+		&i.Repo,
+		&i.Source,
+		&i.Path,
+		&i.Agent,
+		&i.Result,
+		&i.CreatedAt,
+		&i.Fingerprint,
+		&i.RuleID,
+		&i.StartLine,
+		&i.EndLine,
+		&i.CommitSha,
+		&i.State,
+		&i.Assignee,
+		&i.LastSeenAt,
+	)
+	return i, err
+}
+
 const findingCounts = `-- name: FindingCounts :many
 SELECT severity, count(*) AS total,
     count(*) FILTER (WHERE path = 'fast_path') AS fast,
@@ -276,6 +351,51 @@ func (q *Queries) LockFinding(ctx context.Context, id string) (ConcordFinding, e
 	return i, err
 }
 
+const pendingApprovals = `-- name: PendingApprovals :many
+SELECT id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at FROM concord.findings
+WHERE path = 'ai_path' AND result->'needs_approval' = 'true'::jsonb
+ORDER BY created_at DESC, id DESC
+LIMIT $1
+`
+
+func (q *Queries) PendingApprovals(ctx context.Context, rowLimit int32) ([]ConcordFinding, error) {
+	rows, err := q.db.Query(ctx, pendingApprovals, rowLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ConcordFinding{}
+	for rows.Next() {
+		var i ConcordFinding
+		if err := rows.Scan(
+			&i.ID,
+			&i.Severity,
+			&i.Artifact,
+			&i.Repo,
+			&i.Source,
+			&i.Path,
+			&i.Agent,
+			&i.Result,
+			&i.CreatedAt,
+			&i.Fingerprint,
+			&i.RuleID,
+			&i.StartLine,
+			&i.EndLine,
+			&i.CommitSha,
+			&i.State,
+			&i.Assignee,
+			&i.LastSeenAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const pendingFindings = `-- name: PendingFindings :many
 SELECT id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at FROM concord.findings
 WHERE id = ANY($1::text[]) AND path = 'pending'
@@ -340,6 +460,20 @@ func (q *Queries) SetFindingDecision(ctx context.Context, arg SetFindingDecision
 		arg.Result,
 		arg.ID,
 	)
+	return err
+}
+
+const setFindingResultField = `-- name: SetFindingResultField :exec
+UPDATE concord.findings SET result = result || $1::jsonb WHERE id = $2
+`
+
+type SetFindingResultFieldParams struct {
+	Patch []byte
+	ID    string
+}
+
+func (q *Queries) SetFindingResultField(ctx context.Context, arg SetFindingResultFieldParams) error {
+	_, err := q.db.Exec(ctx, setFindingResultField, arg.Patch, arg.ID)
 	return err
 }
 
