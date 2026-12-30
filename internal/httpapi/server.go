@@ -11,10 +11,13 @@ import (
 	"github.com/BeyondBug/Concord/internal/auth"
 	"github.com/BeyondBug/Concord/internal/store/db"
 	"github.com/BeyondBug/Concord/web"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Config wires the API to its dependencies.
 type Config struct {
+	// Pool runs the write transactions; Queries the reads.
+	Pool          *pgxpool.Pool
 	Queries       *db.Queries
 	Auth          *auth.Authenticator
 	Provider      string
@@ -25,6 +28,7 @@ type Config struct {
 }
 
 type server struct {
+	pool          *pgxpool.Pool
 	queries       *db.Queries
 	provider      string
 	webhookSecret []byte
@@ -36,7 +40,7 @@ type server struct {
 func NewHandler(config Config) http.Handler {
 	authentication := config.Auth
 	api := server{
-		queries: config.Queries, provider: config.Provider, webhookSecret: config.WebhookSecret,
+		pool: config.Pool, queries: config.Queries, provider: config.Provider, webhookSecret: config.WebhookSecret,
 		gitHosts: config.GitHosts, enqueue: config.Enqueue,
 	}
 	mux := http.NewServeMux()
@@ -57,6 +61,7 @@ func NewHandler(config Config) http.Handler {
 	protected("GET /findings/severity", auth.Viewer, api.severityBreakdown)
 	protected("GET /findings/incidents", auth.Viewer, api.listIncidents)
 	protected("GET /findings/{finding_id}", auth.Viewer, api.getFinding)
+	protected("PATCH /findings/{finding_id}", auth.Triager, api.updateFinding)
 	protected("GET /findings/{finding_id}/detail", auth.Viewer, api.getFindingDetail)
 	protected("GET /audit/{$}", auth.Viewer, api.listAudit)
 	protected("GET /audit/verify", auth.Admin, api.verifyAudit)

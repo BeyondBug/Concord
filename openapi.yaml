@@ -226,6 +226,7 @@ paths:
     patch:
       tags: [findings]
       operationId: updateFinding
+      x-concord-go-issue: 67
       summary: Change a finding's state or assignee
       x-concord-status: planned
       x-concord-issue: 67
@@ -737,7 +738,8 @@ components:
 
     DecisionPath:
       type: string
-      enum: [fast_path, ai_path]
+      enum: [pending, fast_path, ai_path]
+      description: '`pending` means a scanner reported it and triage has not routed it yet (Go, step 16).'
 
     FindingState:
       type: string

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/BeyondBug/Concord/internal/auth"
+	"github.com/BeyondBug/Concord/internal/findings"
 	"github.com/BeyondBug/Concord/internal/httpapi"
 	"github.com/BeyondBug/Concord/internal/queue"
 	"github.com/BeyondBug/Concord/internal/scan"
@@ -126,7 +127,7 @@ func runServer(ctx context.Context, address, dsn string, authentication *auth.Au
 	}
 	server := &http.Server{
 		Handler: httpapi.NewHandler(httpapi.Config{
-			Queries: db.New(pool), Auth: authentication, Provider: provider,
+			Pool: pool, Queries: db.New(pool), Auth: authentication, Provider: provider,
 			WebhookSecret: secret, GitHosts: gitHosts(),
 			Enqueue: func(ctx context.Context, repository, cloneURL, sha string) (db.ConcordJob, error) {
 				return queue.Enqueue(ctx, pool, inserter, repository, cloneURL, sha)
@@ -171,11 +172,11 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	defer os.RemoveAll(rules)
-	// shortcut: results are only logged until findings are stored in step 16 (#67).
 	analyze := func(ctx context.Context, dir string, args queue.ScanArgs) error {
-		results, err := scanners.RunAll(ctx, scanners.Default, dir, rules)
-		log.Printf("scanned %s at %s: %d results", args.Repository, args.CommitSHA, len(results))
-		return err
+		results, scanErr := scanners.RunAll(ctx, scanners.Default, dir, rules)
+		ids, err := findings.Record(ctx, pool, args.JobID, args.Repository, args.CommitSHA, dir, results)
+		log.Printf("scanned %s at %s: %d results, %d findings", args.Repository, args.CommitSHA, len(results), len(ids))
+		return errors.Join(scanErr, err)
 	}
 	client, err := queue.NewClient(pool, scan.Scanner(analyze), queue.Options{Workers: 2})
 	if err == nil {
