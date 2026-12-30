@@ -188,7 +188,7 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		results, scanErr := scanners.RunAll(ctx, scanners.Default, dir, rules)
 		ids, err := findings.Record(ctx, pool, args.JobID, args.Repository, args.CommitSHA, dir, results)
 		if err == nil {
-			err = findings.Triage(ctx, pool, ids, args.JobID.String(), triageConfig)
+			err = findings.Triage(ctx, pool, ids, args.JobID.String(), triageConfig, scannerNames()...)
 		}
 		log.Printf("scanned %s at %s: %d results, %d findings", args.Repository, args.CommitSHA, len(results), len(ids))
 		return errors.Join(scanErr, err)
@@ -222,4 +222,12 @@ func triageFromEnv() (findings.TriageConfig, error) {
 		config.Theta = theta
 	}
 	return config, nil
+}
+
+func scannerNames() []string {
+	names := make([]string, len(scanners.Default))
+	for i, s := range scanners.Default {
+		names[i] = s.Name
+	}
+	return names
 }

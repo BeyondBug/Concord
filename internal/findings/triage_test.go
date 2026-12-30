@@ -30,7 +30,7 @@ func TestTriageGateAndArbitration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := findings.Triage(ctx, pool, ids, "test", findings.DefaultTriage); err != nil {
+	if err := findings.Triage(ctx, pool, ids, "test", findings.DefaultTriage, "checkov", "trivy", "semgrep"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -53,7 +53,11 @@ func TestTriageGateAndArbitration(t *testing.T) {
 		var result struct {
 			Remediation string                     `json:"remediation"`
 			Candidates  map[string]json.RawMessage `json:"candidates"`
-			Auto        *bool                      `json:"auto_resolved"`
+			Analyses    map[string]struct {
+				Violations int `json:"violations"`
+			} `json:"analyses"`
+			Agents map[string]float64 `json:"agents"`
+			Auto   *bool              `json:"auto_resolved"`
 		}
 		_ = json.Unmarshal(row.Result, &result)
 		if results[i].RuleID == "CVE-2022-0778" && !strings.HasPrefix(result.Remediation, "Upgrade openssl") {
@@ -62,6 +66,11 @@ func TestTriageGateAndArbitration(t *testing.T) {
 		if row.Path == "ai_path" {
 			if len(result.Candidates) != 1 || result.Candidates[want[i].agent] == nil || result.Auto == nil || !*result.Auto {
 				t.Fatalf("%s candidates = %v", id, result.Candidates)
+			}
+			// The other agent ran and found nothing here: listed with zero violations, never a candidate.
+			other := map[string]string{"infra": "security", "security": "infra"}[want[i].agent]
+			if a, ok := result.Analyses[other]; !ok || a.Violations != 0 || len(result.Agents) != 1 {
+				t.Fatalf("%s analyses = %+v agents = %v", id, result.Analyses, result.Agents)
 			}
 		}
 	}

@@ -36,7 +36,9 @@ type stored struct {
 
 // Triage runs the gate on the pending findings among ids, then arbitrates the
 // escalated ones per artifact, in one transaction. Every decision is audited.
-func Triage(ctx context.Context, pool *pgxpool.Pool, ids []string, correlation string, config TriageConfig) error {
+// ran names the tools that scanned; their agents get a verdict on every
+// escalated artifact, an empty one when they found nothing there.
+func Triage(ctx context.Context, pool *pgxpool.Pool, ids []string, correlation string, config TriageConfig, ran ...string) error {
 	if config.Theta == "" {
 		config = DefaultTriage
 	}
@@ -92,7 +94,7 @@ func Triage(ctx context.Context, pool *pgxpool.Pool, ids []string, correlation s
 		for _, group := range byArtifact {
 			for _, row := range group {
 				owner := triage.Owner(row.Source)
-				verdicts := verdictsFor(group, details)
+				verdicts := verdictsFor(group, details, ran)
 				outcome := triage.Arbitrate(owner, verdicts, config.Precision, config.Params)
 				result := aiResult(outcome, verdicts, details[row.ID], config)
 				if err := decide(ctx, q, row, "ai_path", outcome.Winner, result,
@@ -107,9 +109,16 @@ func Triage(ctx context.Context, pool *pgxpool.Pool, ids []string, correlation s
 
 // verdictsFor builds one structured verdict per agent from the scanner results
 // on the artifact: each agent's evidence is the results it owns.
-func verdictsFor(group []db.ConcordFinding, details map[string]stored) []triage.Verdict {
+func verdictsFor(group []db.ConcordFinding, details map[string]stored, ran []string) []triage.Verdict {
 	byAgent := map[string]*triage.Verdict{}
 	var order []string
+	for _, tool := range ran {
+		if agent := triage.Owner(tool); byAgent[agent] == nil {
+			// No evidence yet: stays ineligible unless one of its results is on this artifact.
+			byAgent[agent] = &triage.Verdict{Agent: agent, Verdict: "acceptable", Severity: "INFORMATIONAL"}
+			order = append(order, agent)
+		}
+	}
 	for _, row := range group {
 		agent := triage.Owner(row.Source)
 		v, ok := byAgent[agent]
@@ -118,6 +127,7 @@ func verdictsFor(group []db.ConcordFinding, details map[string]stored) []triage.
 			byAgent[agent] = v
 			order = append(order, agent)
 		}
+		v.Verdict = "risky"
 		if rank(row.Severity) > rank(v.Severity) {
 			v.Severity = row.Severity
 		}
@@ -145,6 +155,8 @@ func aiResult(outcome triage.Outcome, verdicts []triage.Verdict, d stored, confi
 	agents, candidates, analyses := map[string]float64{}, map[string]any{}, map[string]any{}
 	for _, v := range verdicts {
 		if !v.Eligible() {
+			analyses[v.Agent] = map[string]any{"score": 0, "root_cause": "No violations on this artifact.",
+				"suggested_fix": "", "violations": 0}
 			continue
 		}
 		agents[v.Agent] = scores[v.Agent] // 0 when no scores were needed or the rule is uncalibrated

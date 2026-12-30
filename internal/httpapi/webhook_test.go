@@ -8,13 +8,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"encoding/pem"
 	"net/http"
-	"net/http/cgi"
 	"net/http/httptest"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -26,6 +23,7 @@ import (
 	"github.com/BeyondBug/Concord/internal/scan"
 	"github.com/BeyondBug/Concord/internal/store"
 	"github.com/BeyondBug/Concord/internal/store/db"
+	"github.com/BeyondBug/Concord/internal/testgit"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -135,7 +133,8 @@ func TestSignedPushScansThePushedCommit(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
 	pool := migratedDatabase(t, ctx, dsn)
-	cloneURL, pushed := gitServer(t)
+	cloneURL, shas := testgit.Serve(t, map[string]string{"main.tf": "pushed"}, map[string]string{"main.tf": "tip"})
+	pushed := shas[0]
 	tmp := t.TempDir()
 	t.Setenv("TMPDIR", tmp)
 
@@ -190,53 +189,6 @@ func TestSignedPushScansThePushedCommit(t *testing.T) {
 	if err != nil || job.State != "done" || job.CommitSha.String != pushed {
 		t.Fatalf("job = %+v, err = %v", job, err)
 	}
-}
-
-// gitServer serves a two-commit repository over HTTPS with git http-backend
-// and returns its clone URL and the older commit, which is the one pushed.
-func gitServer(t *testing.T) (string, string) {
-	t.Helper()
-	root := t.TempDir()
-	repo := filepath.Join(root, "project.git")
-	work := t.TempDir()
-	git := func(dir string, args ...string) string {
-		cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
-		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_AUTHOR_NAME=t",
-			"GIT_AUTHOR_EMAIL=t@example.com", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.com")
-		out, err := cmd.CombinedOutput()
-		if err != nil {
-			t.Fatalf("git %v: %v\n%s", args, err, out)
-		}
-		return strings.TrimSpace(string(out))
-	}
-	git(work, "init", "--quiet")
-	var pushed string
-	for _, content := range []string{"pushed", "tip"} {
-		if err := os.WriteFile(filepath.Join(work, "main.tf"), []byte(content), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		git(work, "add", "main.tf")
-		git(work, "commit", "--quiet", "-m", content)
-		if pushed == "" {
-			pushed = git(work, "rev-parse", "HEAD")
-		}
-	}
-	git(root, "clone", "--quiet", "--bare", work, repo)
-	git(repo, "config", "uploadpack.allowAnySHA1InWant", "true")
-
-	backend := filepath.Join(git(root, "--exec-path"), "git-http-backend")
-	server := httptest.NewTLSServer(&cgi.Handler{
-		Path: backend,
-		Env:  []string{"GIT_PROJECT_ROOT=" + root, "GIT_HTTP_EXPORT_ALL=1", "GIT_CONFIG_GLOBAL=/dev/null"},
-	})
-	t.Cleanup(server.Close)
-	certificate := filepath.Join(t.TempDir(), "ca.pem")
-	encoded := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw})
-	if err := os.WriteFile(certificate, encoded, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("GIT_SSL_CAINFO", certificate)
-	return server.URL + "/project.git", pushed
 }
 
 func migratedDatabase(t *testing.T, ctx context.Context, dsn string) *pgxpool.Pool {
