@@ -76,7 +76,7 @@ func TestGoReadContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer(httpapi.NewHandler(queries, authentication, "ollama"))
+	server := httptest.NewServer(httpapi.NewHandler(httpapi.Config{Queries: queries, Auth: authentication, Provider: "ollama"}))
 	defer server.Close()
 
 	cases := []struct {

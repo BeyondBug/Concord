@@ -13,14 +13,32 @@ import (
 	"github.com/BeyondBug/Concord/web"
 )
 
-type server struct {
-	queries  *db.Queries
-	provider string
+// Config wires the API to its dependencies.
+type Config struct {
+	Queries       *db.Queries
+	Auth          *auth.Authenticator
+	Provider      string
+	WebhookSecret []byte
+	// GitHosts lists the hosts a pushed clone URL may point at, lower case.
+	GitHosts []string
+	Enqueue  Enqueue
 }
 
-// NewHandler wires the read routes to a PostgreSQL query set.
-func NewHandler(queries *db.Queries, authentication *auth.Authenticator, provider string) http.Handler {
-	api := server{queries: queries, provider: provider}
+type server struct {
+	queries       *db.Queries
+	provider      string
+	webhookSecret []byte
+	gitHosts      []string
+	enqueue       Enqueue
+}
+
+// NewHandler wires the API routes and the dashboard.
+func NewHandler(config Config) http.Handler {
+	authentication := config.Auth
+	api := server{
+		queries: config.Queries, provider: config.Provider, webhookSecret: config.WebhookSecret,
+		gitHosts: config.GitHosts, enqueue: config.Enqueue,
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", web.Dashboard)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
@@ -43,6 +61,10 @@ func NewHandler(queries *db.Queries, authentication *auth.Authenticator, provide
 	protected("GET /audit/{$}", auth.Viewer, api.listAudit)
 	protected("GET /audit/verify", auth.Admin, api.verifyAudit)
 	protected("GET /agents/{$}", auth.Viewer, listAgents)
+	protected("GET /jobs/{job_id}", auth.Viewer, api.getJob)
+	if api.enqueue != nil {
+		mux.HandleFunc("POST /events/github", api.githubWebhook)
+	}
 	return mux
 }
 

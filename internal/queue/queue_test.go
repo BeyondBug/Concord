@@ -44,7 +44,7 @@ func TestFailingScanRetriesThenDeadLetters(t *testing.T) {
 	}
 	defer client.Stop(context.Background()) //nolint:errcheck
 
-	job, err := queue.Enqueue(ctx, pool, client, "example/project", "0123456789abcdef0123456789abcdef01234567")
+	job, err := queue.Enqueue(ctx, pool, client, "example/project", "https://github.com/example/project.git", "0123456789abcdef0123456789abcdef01234567")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func TestSucceedingScanIsDone(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer client.Stop(context.Background()) //nolint:errcheck
-	job, err := queue.Enqueue(ctx, pool, client, "example/project", "0123456789abcdef0123456789abcdef01234567")
+	job, err := queue.Enqueue(ctx, pool, client, "example/project", "https://github.com/example/project.git", "0123456789abcdef0123456789abcdef01234567")
 	if err != nil {
 		t.Fatal(err)
 	}
