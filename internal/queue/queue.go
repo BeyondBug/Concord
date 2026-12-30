@@ -29,6 +29,7 @@ const MaxAttempts = 5
 type ScanArgs struct {
 	JobID      pgtype.UUID `json:"job_id"`
 	Repository string      `json:"repository"`
+	CloneURL   string      `json:"clone_url"`
 	CommitSHA  string      `json:"commit_sha"`
 }
 
@@ -76,7 +77,7 @@ func NewClient(pool *pgxpool.Pool, scan Scanner, options Options) (*river.Client
 
 // Enqueue records a scan job and queues it in one transaction, so a job row
 // never exists without its River job or the other way round.
-func Enqueue(ctx context.Context, pool *pgxpool.Pool, client *river.Client[pgx.Tx], repository, commitSHA string) (db.ConcordJob, error) {
+func Enqueue(ctx context.Context, pool *pgxpool.Pool, client *river.Client[pgx.Tx], repository, cloneURL, commitSHA string) (db.ConcordJob, error) {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return db.ConcordJob{}, err
@@ -90,7 +91,7 @@ func Enqueue(ctx context.Context, pool *pgxpool.Pool, client *river.Client[pgx.T
 	if err != nil {
 		return db.ConcordJob{}, err
 	}
-	args := ScanArgs{JobID: job.ID, Repository: repository, CommitSHA: commitSHA}
+	args := ScanArgs{JobID: job.ID, Repository: repository, CloneURL: cloneURL, CommitSHA: commitSHA}
 	if _, err := client.InsertTx(ctx, tx, args, nil); err != nil {
 		return db.ConcordJob{}, fmt.Errorf("queue scan job: %w", err)
 	}

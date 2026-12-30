@@ -8,6 +8,21 @@ before running `go run ./cmd/concord serve`. Open `http://127.0.0.1:8080` for
 the default listener. The server applies the Go schema migrations at startup.
 Use TLS in front of the listener for deployment beyond loopback.
 
+## Scans
+
+`serve` also needs `WEBHOOK_SECRET` (generate one with `openssl rand -hex 32`)
+and refuses to start without it. Point a GitHub push webhook at
+`/events/github` with the same secret. A signed push queues a scan job and
+returns its ID; `GET /jobs/{job_id}` reports its state. The clone URL must be
+HTTPS on a host listed in `CONCORD_GIT_HOSTS` (comma-separated, default
+`github.com`).
+
+Run `go run ./cmd/concord worker` with the same `CONCORD_DATABASE_URL` to work
+the queue. The worker fetches exactly the pushed commit into a temporary
+directory and deletes it afterwards. A scan that fails five times is recorded
+as `dead`. Until the scanners land (step 14) the worker only verifies the
+checkout. Only public repositories can be fetched for now.
+
 ## Credentials and roles
 
 - `CONCORD_API_KEYS` accepts a JSON array of objects with `id`, `key`, and

@@ -397,6 +397,7 @@ paths:
     post:
       tags: [scans]
       operationId: githubWebhook
+      x-concord-go-issue: 63
       summary: GitHub push webhook
       security: []
       x-concord-status: changed
@@ -514,6 +515,7 @@ paths:
     get:
       tags: [scans]
       operationId: getJob
+      x-concord-go-issue: 63
       summary: Status of a scan or ingest job
       x-concord-status: planned
       x-concord-issue: 62

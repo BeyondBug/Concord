@@ -15,13 +15,13 @@ func TestRun(t *testing.T) {
 		stdout string
 		stderr string
 	}{
-		{name: "no arguments", stdout: "concord [-h | --help] | concord serve [--listen address] | concord audit verify\n"},
-		{name: "help", args: []string{"--help"}, stdout: "concord [-h | --help] | concord serve [--listen address] | concord audit verify\n"},
+		{name: "no arguments", stdout: "concord [-h | --help] | concord serve [--listen address] | concord worker | concord audit verify\n"},
+		{name: "help", args: []string{"--help"}, stdout: "concord [-h | --help] | concord serve [--listen address] | concord worker | concord audit verify\n"},
 		{
 			name:   "unknown flag",
 			args:   []string{"--other"},
 			status: 2,
-			stdout: "concord [-h | --help] | concord serve [--listen address] | concord audit verify\n",
+			stdout: "concord [-h | --help] | concord serve [--listen address] | concord worker | concord audit verify\n",
 			stderr: "flag provided but not defined: -other\n",
 		},
 		{name: "unknown command", args: []string{"other"}, status: 2, stderr: "Unknown command \"other\"\n"},
@@ -70,7 +70,23 @@ func TestServeArguments(t *testing.T) {
 	}
 }
 
+func TestServeRequiresWebhookSecret(t *testing.T) {
+	t.Setenv("CONCORD_API_KEY", rand.Text())
+	t.Setenv("CONCORD_API_KEYS", "")
+	t.Setenv("CONCORD_OIDC_ISSUER", "")
+	t.Setenv("CONCORD_OIDC_AUDIENCE", "")
+	for _, secret := range []string{"", " ", "changeme"} {
+		t.Setenv("WEBHOOK_SECRET", secret)
+		var stdout, stderr bytes.Buffer
+		status := Run(t.Context(), []string{"serve", "--listen", "127.0.0.1:0"}, &stdout, &stderr)
+		if status != 1 || !strings.Contains(stderr.String(), "WEBHOOK_SECRET is not set") {
+			t.Fatalf("secret %q: status = %d, stderr = %q", secret, status, stderr.String())
+		}
+	}
+}
+
 func TestServeRequiresDatabase(t *testing.T) {
+	t.Setenv("WEBHOOK_SECRET", rand.Text())
 	t.Setenv("CONCORD_API_KEY", rand.Text())
 	t.Setenv("CONCORD_API_KEYS", "")
 	t.Setenv("CONCORD_OIDC_ISSUER", "")
