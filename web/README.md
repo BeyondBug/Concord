@@ -43,6 +43,23 @@ Pushing the same log again updates the existing findings instead of adding
 copies. Change a finding's state or assignee with `PATCH /findings/{id}`;
 every change is audited with the actor.
 
+## DefectDojo
+
+Concord can triage findings that already live in DefectDojo:
+
+```sh
+DEFECTDOJO_URL=https://defectdojo.example.com DEFECTDOJO_API_KEY=... \
+  go run ./cmd/concord defectdojo sync --product 3 --repository owner/repo
+```
+
+It reads the product's active findings through the API v2, records and
+triages them like any other finding, and writes each decision back as a
+`concord:<decision>` tag plus a note with the reason. It only adds tags and
+notes; it never changes a DefectDojo field such as `active` or `false_p`.
+Findings that already carry a `concord:` tag are skipped, so running it again
+(for example from cron) only handles new findings. Tested against DefectDojo
+3.6.300 in CI.
+
 ## Tiebreaks
 
 When two agents disagree, the finding waits for a human. A `triager` resolves

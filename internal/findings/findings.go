@@ -22,6 +22,8 @@ import (
 // Severity maps a SARIF level to Concord's scale until triage rules refine it (step 17).
 func Severity(level string) string {
 	switch level {
+	case "critical": // not a SARIF level: importers that know the severity (DefectDojo) set it
+		return "CRITICAL"
 	case "error":
 		return "HIGH"
 	case "note":
