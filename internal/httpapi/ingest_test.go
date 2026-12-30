@@ -76,13 +76,13 @@ func TestPushedSarifBecomesFindings(t *testing.T) {
 	if status != 200 || job["state"] != "done" || job["kind"] != "sarif_ingest" || len(ids) != 2 {
 		t.Fatalf("job = %v", job)
 	}
-	status, list := call(http.MethodGet, "viewer-key", "/findings/?path=pending", nil)
+	status, list := call(http.MethodGet, "viewer-key", "/findings/?path=ai_path", nil)
 	found, _ := list["findings"].([]any)
 	if status != 200 || len(found) != 2 {
 		t.Fatalf("findings = %v", list)
 	}
 	first := found[0].(map[string]any)
-	if first["source"] != "gitleaks" || first["state"] != "open" || first["repo"] != "o/r" {
+	if first["source"] != "gitleaks" || first["state"] != "open" || first["repo"] != "o/r" || first["agent"] != "security" {
 		t.Fatalf("finding = %v", first)
 	}
 

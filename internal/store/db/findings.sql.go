@@ -276,6 +276,118 @@ func (q *Queries) LockFinding(ctx context.Context, id string) (ConcordFinding, e
 	return i, err
 }
 
+const pendingFindings = `-- name: PendingFindings :many
+SELECT id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at FROM concord.findings
+WHERE id = ANY($1::text[]) AND path = 'pending'
+ORDER BY id
+FOR UPDATE
+`
+
+func (q *Queries) PendingFindings(ctx context.Context, ids []string) ([]ConcordFinding, error) {
+	rows, err := q.db.Query(ctx, pendingFindings, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ConcordFinding{}
+	for rows.Next() {
+		var i ConcordFinding
+		if err := rows.Scan(
+			&i.ID,
+			&i.Severity,
+			&i.Artifact,
+			&i.Repo,
+			&i.Source,
+			&i.Path,
+			&i.Agent,
+			&i.Result,
+			&i.CreatedAt,
+			&i.Fingerprint,
+			&i.RuleID,
+			&i.StartLine,
+			&i.EndLine,
+			&i.CommitSha,
+			&i.State,
+			&i.Assignee,
+			&i.LastSeenAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const setFindingDecision = `-- name: SetFindingDecision :exec
+UPDATE concord.findings SET path = $1, agent = $2, result = $3
+WHERE id = $4
+`
+
+type SetFindingDecisionParams struct {
+	Path   string
+	Agent  pgtype.Text
+	Result []byte
+	ID     string
+}
+
+func (q *Queries) SetFindingDecision(ctx context.Context, arg SetFindingDecisionParams) error {
+	_, err := q.db.Exec(ctx, setFindingDecision,
+		arg.Path,
+		arg.Agent,
+		arg.Result,
+		arg.ID,
+	)
+	return err
+}
+
+const triagedAtLocation = `-- name: TriagedAtLocation :many
+SELECT source, rule_id FROM concord.findings
+WHERE repo = $1 AND artifact = $2
+  AND start_line IS NOT DISTINCT FROM $3
+  AND path <> 'pending' AND id <> $4
+`
+
+type TriagedAtLocationParams struct {
+	Repo      string
+	Artifact  string
+	StartLine pgtype.Int4
+	ID        string
+}
+
+type TriagedAtLocationRow struct {
+	Source string
+	RuleID pgtype.Text
+}
+
+// Earlier triaged findings at the same place, for the gate's duplicate check.
+func (q *Queries) TriagedAtLocation(ctx context.Context, arg TriagedAtLocationParams) ([]TriagedAtLocationRow, error) {
+	rows, err := q.db.Query(ctx, triagedAtLocation,
+		arg.Repo,
+		arg.Artifact,
+		arg.StartLine,
+		arg.ID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []TriagedAtLocationRow{}
+	for rows.Next() {
+		var i TriagedAtLocationRow
+		if err := rows.Scan(&i.Source, &i.RuleID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const updateFindingTriage = `-- name: UpdateFindingTriage :one
 UPDATE concord.findings SET state = $1, assignee = $2
 WHERE id = $3

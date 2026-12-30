@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"github.com/BeyondBug/Concord/internal/auth"
+	"github.com/BeyondBug/Concord/internal/findings"
 	"github.com/BeyondBug/Concord/internal/store/db"
 	"github.com/BeyondBug/Concord/web"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -25,6 +26,7 @@ type Config struct {
 	// GitHosts lists the hosts a pushed clone URL may point at, lower case.
 	GitHosts []string
 	Enqueue  Enqueue
+	Triage   findings.TriageConfig
 }
 
 type server struct {
@@ -34,6 +36,7 @@ type server struct {
 	webhookSecret []byte
 	gitHosts      []string
 	enqueue       Enqueue
+	triage        findings.TriageConfig
 }
 
 // NewHandler wires the API routes and the dashboard.
@@ -41,7 +44,7 @@ func NewHandler(config Config) http.Handler {
 	authentication := config.Auth
 	api := server{
 		pool: config.Pool, queries: config.Queries, provider: config.Provider, webhookSecret: config.WebhookSecret,
-		gitHosts: config.GitHosts, enqueue: config.Enqueue,
+		gitHosts: config.GitHosts, enqueue: config.Enqueue, triage: config.Triage,
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", web.Dashboard)

@@ -51,7 +51,10 @@ func (s server) ingestSarif(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// No checkout here, so fingerprints use line numbers.
-	_, recordErr := findings.Record(r.Context(), s.pool, job.ID, repo, commit, "", results)
+	ids, recordErr := findings.Record(r.Context(), s.pool, job.ID, repo, commit, "", results)
+	if recordErr == nil {
+		recordErr = findings.Triage(r.Context(), s.pool, ids, job.ID.String(), s.triage)
+	}
 	finish := db.FinishJobAttemptParams{ID: job.ID, State: "done"}
 	if recordErr != nil {
 		log.Printf("ingest SARIF: %v", recordErr)
