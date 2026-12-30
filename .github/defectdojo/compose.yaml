@@ -1,0 +1,45 @@
+# A minimal DefectDojo 3.6.300 for the connector's integration test (step 15a, #116).
+# Based on DefectDojo's own docker-compose.yml, without Celery, pulled from Docker Hub.
+# CI only: the secrets come from the workflow and the data is thrown away.
+services:
+  postgres:
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    environment:
+      POSTGRES_DB: defectdojo
+      POSTGRES_USER: defectdojo
+      POSTGRES_PASSWORD: defectdojo
+  valkey:
+    image: valkey/valkey:9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
+  initializer:
+    image: defectdojo/defectdojo-django:3.6.300@sha256:48a156816aa71c331e1c3f0284f307606cb585a9b04309e4df10cc0ef07ddc31
+    depends_on: [postgres]
+    entrypoint: ["/wait-for-it.sh", "postgres:5432", "--", "/entrypoint-initializer.sh"]
+    environment: &django
+      DD_DATABASE_URL: postgresql://defectdojo:defectdojo@postgres:5432/defectdojo
+      DD_CELERY_BROKER_URL: redis://valkey:6379/0
+      DD_CACHE_URL: redis://valkey:6379/1
+      DD_SECRET_KEY: ${DD_SECRET_KEY:?}
+      DD_CREDENTIAL_AES_256_KEY: ${DD_CREDENTIAL_AES_256_KEY:?}
+      DD_ALLOWED_HOSTS: "*"
+      DD_DEBUG: "False"
+      DD_ADMIN_USER: admin
+      DD_ADMIN_MAIL: admin@defectdojo.local
+      DD_ADMIN_FIRST_NAME: Admin
+      DD_ADMIN_LAST_NAME: User
+      DD_ADMIN_PASSWORD: ${DD_ADMIN_PASSWORD:?}
+      DD_INITIALIZE: "true"
+  uwsgi:
+    image: defectdojo/defectdojo-django:3.6.300@sha256:48a156816aa71c331e1c3f0284f307606cb585a9b04309e4df10cc0ef07ddc31
+    depends_on:
+      initializer: {condition: service_completed_successfully}
+      valkey: {condition: service_started}
+    entrypoint: ["/wait-for-it.sh", "postgres:5432", "-t", "30", "--", "/entrypoint-uwsgi.sh"]
+    environment: *django
+  nginx:
+    image: defectdojo/defectdojo-nginx:3.6.300@sha256:8166790018b9096b643ae882b53a1fafafe22718d56160a0d1ad04a49a39f1bf
+    depends_on: [uwsgi]
+    environment:
+      DD_UWSGI_HOST: uwsgi
+      DD_UWSGI_PORT: "3031"
+    ports:
+      - 127.0.0.1:8080:8080

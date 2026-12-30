@@ -46,6 +46,9 @@ fixture for each run because the suite submits a webhook and finalizes approvals
 | `scan.zero_violation_agent` | Name of an agent that returns an analysis with zero violations for the expected artifact |
 | `scan.evidence_agent` | Name of the only agent that reports violations for that artifact |
 | `approvals.approve_approve`, `approvals.approve_reject`, `approvals.approve_expire`, `approvals.identity` | Four distinct pending finding IDs with the approval agent as a candidate |
+| `approvals.comment_writer`, `approvals.comment_reader` | Two more pending finding IDs for the `/approve` comment cases, in `comments.repository` |
+| `comments.repository` | `owner/name` the comment fixtures belong to |
+| `comments.writer`, `comments.reader` | GitHub logins with and without write access to that repository, as the target's GitHub integration reports them |
 | `approval_agent` | Candidate agent name used in approval requests |
 | `approver_subject` | Identity bound to the test credential |
 | `expiry_age_hours` | Positive cutoff in hours. Only the expiry fixture should be older than this cutoff |
