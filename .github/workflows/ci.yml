@@ -106,6 +106,60 @@ jobs:
           CONCORD_TEST_POSTGRES_DSN: postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable
         run: go test -count=1 -v ./internal/contract
 
+  defectdojo:
+    # Step 15a: the DefectDojo connector against a real DefectDojo 3.6.300.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Start DefectDojo
+        run: |
+          {
+            echo "DD_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "DD_CREDENTIAL_AES_256_KEY=$(openssl rand -hex 16)"
+            echo "DD_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+          } > "$RUNNER_TEMP/dojo.env"
+          docker compose --env-file "$RUNNER_TEMP/dojo.env" -f .github/defectdojo/compose.yaml up -d
+          for _ in $(seq 1 120); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/v2/ || true)
+            [ "$code" = 200 ] || [ "$code" = 401 ] || [ "$code" = 403 ] && exit 0
+            sleep 5
+          done
+          docker compose -f .github/defectdojo/compose.yaml logs --tail 100
+          exit 1
+
+      - name: Run the connector against it
+        run: |
+          set -a; . "$RUNNER_TEMP/dojo.env"; set +a
+          CONCORD_TEST_DEFECTDOJO_PASSWORD="$DD_ADMIN_PASSWORD" go test -count=1 -v -run TestAgainstDefectDojo ./internal/defectdojo
+        env:
+          CONCORD_TEST_POSTGRES_DSN: postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable
+          CONCORD_TEST_DEFECTDOJO_URL: http://127.0.0.1:8080
+          CONCORD_TEST_DEFECTDOJO_USER: admin
+
+      - name: DefectDojo logs
+        if: failure()
+        run: docker compose --env-file "$RUNNER_TEMP/dojo.env" -f .github/defectdojo/compose.yaml logs --tail 200
+
   test:
     runs-on: ubuntu-latest
     steps:
