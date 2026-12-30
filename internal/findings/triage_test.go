@@ -8,6 +8,7 @@ import (
 	"github.com/BeyondBug/Concord/internal/findings"
 	"github.com/BeyondBug/Concord/internal/sarif"
 	"github.com/BeyondBug/Concord/internal/store/db"
+	"github.com/BeyondBug/Concord/internal/testdb"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -17,7 +18,7 @@ const cveMessage = "Package: openssl\nInstalled Version: 3.0.1\nFixed Version: 3
 // recorded gate reason, cross-tool duplicates take the fast path, and an agent
 // can only appear as a candidate, let alone win, with evidence.
 func TestTriageGateAndArbitration(t *testing.T) {
-	pool := testDatabase(t)
+	pool := testdb.Pool(t)
 	ctx := t.Context()
 	q := db.New(pool)
 	results := []sarif.Result{

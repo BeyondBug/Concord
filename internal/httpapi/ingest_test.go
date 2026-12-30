@@ -14,6 +14,7 @@ import (
 	"github.com/BeyondBug/Concord/internal/auth"
 	"github.com/BeyondBug/Concord/internal/httpapi"
 	"github.com/BeyondBug/Concord/internal/store/db"
+	"github.com/BeyondBug/Concord/internal/testdb"
 )
 
 const pushedSarif = `{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"Gitleaks"}},"results":[
@@ -29,7 +30,7 @@ func TestPushedSarifBecomesFindings(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
-	pool := migratedDatabase(t, ctx, dsn)
+	pool := testdb.Pool(t)
 	keys := `[{"id":"ci","key":"triager-key","role":"triager"},{"id":"bob","key":"viewer-key","role":"viewer"}]`
 	authentication, err := auth.New(ctx, auth.Config{KeysJSON: keys})
 	if err != nil {
