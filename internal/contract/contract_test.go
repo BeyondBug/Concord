@@ -43,11 +43,16 @@ func (b *syncBuffer) String() string {
 	return b.buf.String()
 }
 
-// fakeGitHub records issues so the suite can count them.
+// fakeGitHub records issues so the suite can count them, and answers permission checks.
 func fakeGitHub(t *testing.T) *httptest.Server {
 	var mu sync.Mutex
 	issues := []map[string]any{}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if permission, ok := map[string]string{"/repos/o/r/collaborators/writer/permission": "write",
+			"/repos/o/r/collaborators/reader/permission": "read"}[r.URL.Path]; ok {
+			_ = json.NewEncoder(w).Encode(map[string]string{"permission": permission})
+			return
+		}
 		if r.URL.Path != "/repos/o/r/issues" {
 			http.NotFound(w, r)
 			return
@@ -140,7 +145,8 @@ func TestStageZeroContractAgainstGo(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer pool.Close()
-	pending := map[string]time.Duration{"F-approve-approve": 0, "F-approve-reject": 0, "F-approve-expire": 48 * time.Hour, "F-identity": 0}
+	pending := map[string]time.Duration{"F-approve-approve": 0, "F-approve-reject": 0, "F-approve-expire": 48 * time.Hour, "F-identity": 0,
+		"F-comment-writer": 0, "F-comment-reader": 0}
 	for id, age := range pending {
 		_, err := pool.Exec(ctx, `INSERT INTO concord.findings (id, severity, artifact, repo, source, path, result, created_at)
 			VALUES ($1, 'HIGH', 'main.tf', 'o/r', 'checkov', 'ai_path',
@@ -161,7 +167,9 @@ func TestStageZeroContractAgainstGo(t *testing.T) {
 			"zero_violation_agent": "infra", "evidence_agent": "security",
 		},
 		"approvals": map[string]string{"approve_approve": "F-approve-approve", "approve_reject": "F-approve-reject",
-			"approve_expire": "F-approve-expire", "identity": "F-identity"},
+			"approve_expire": "F-approve-expire", "identity": "F-identity",
+			"comment_writer": "F-comment-writer", "comment_reader": "F-comment-reader"},
+		"comments":       map[string]string{"repository": "o/r", "writer": "writer", "reader": "reader"},
 		"approval_agent": "infra", "approver_subject": "contract", "expiry_age_hours": 24,
 	}
 	manifest := filepath.Join(t.TempDir(), "cases.json")
@@ -186,7 +194,7 @@ func TestStageZeroContractAgainstGo(t *testing.T) {
 		t.Logf("serve stderr: %s\nworker stderr: %s", serveErr.String(), workerErr.String())
 		t.Fatalf("contract suite failed: %v", err)
 	}
-	if bytes.Contains(out, []byte("skipped")) || !bytes.Contains(out, []byte("9 passed")) {
-		t.Fatal("expected all 9 contract tests to run and pass")
+	if bytes.Contains(out, []byte("skipped")) || !bytes.Contains(out, []byte("11 passed")) {
+		t.Fatal("expected all 11 contract tests to run and pass")
 	}
 }

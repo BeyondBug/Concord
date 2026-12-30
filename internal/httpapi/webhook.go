@@ -57,6 +57,9 @@ func (s server) githubWebhook(w http.ResponseWriter, r *http.Request) {
 	case "ping":
 		writeJSON(w, http.StatusAccepted, map[string]string{"status": "pong"})
 		return
+	case "issue_comment":
+		s.githubComment(w, r, body)
+		return
 	case "push", "":
 	default:
 		writeJSON(w, http.StatusAccepted, map[string]string{"status": "ignored", "reason": "not a push event"})

@@ -97,8 +97,7 @@ func (s server) approveFinding(w http.ResponseWriter, r *http.Request) {
 	}
 	// The approver is the credential's principal; any body is ignored.
 	principal, actor := principalJSON(r)
-	patch := map[string]any{"approved_by": agent, "approver": principal, "approved_at": time.Now().UTC()}
-	row, err := s.finalize(r.Context(), id, agent, patch, "human_approved: agent="+agent, actor)
+	response, err := s.approve(r.Context(), id, agent, principal, actor)
 	if errors.Is(err, pgx.ErrNoRows) {
 		s.lost(w, r, id, agent)
 		return
@@ -107,23 +106,38 @@ func (s server) approveFinding(w http.ResponseWriter, r *http.Request) {
 		dbProblem(w, err)
 		return
 	}
+	writeJSON(w, http.StatusOK, response)
+}
 
+// approve finalizes the finding for agent and, for the one winner, opens the GitHub issue.
+func (s server) approve(ctx context.Context, id, agent string, principal auth.Principal, actor []byte) (map[string]any, error) {
+	patch := map[string]any{"approved_by": agent, "approver": principal, "approved_at": time.Now().UTC()}
+	row, err := s.finalize(ctx, id, agent, patch, "human_approved: agent="+agent, actor)
+	if err != nil {
+		return nil, err
+	}
 	response := map[string]any{"status": "approved", "finding_id": id, "agent": agent, "approver": principal,
 		"persisted": true, "github_url": nil, "github_error": nil}
 	// Only the request that won the write gets here, so at most one issue is opened.
 	if s.github.Token == "" {
 		response["message"] = "Approved. Set GITHUB_TOKEN to also open a GitHub issue."
-	} else if url, err := s.github.createIssue(r.Context(), row, agent, principal); err != nil {
+	} else if url, err := s.github.createIssue(ctx, row, agent, principal); err != nil {
 		log.Printf("create GitHub issue for %s: %v", id, err)
 		response["github_error"] = "could not create the GitHub issue"
 	} else {
 		response["github_url"] = url
 		patch, _ := json.Marshal(map[string]string{"github_url": url})
-		if err := s.queries.SetFindingResultField(r.Context(), db.SetFindingResultFieldParams{ID: id, Patch: patch}); err != nil {
+		if err := s.queries.SetFindingResultField(ctx, db.SetFindingResultFieldParams{ID: id, Patch: patch}); err != nil {
 			log.Printf("store GitHub issue URL for %s: %v", id, err)
 		}
 	}
-	writeJSON(w, http.StatusOK, response)
+	return response, nil
+}
+
+func (s server) reject(ctx context.Context, id, reason string, principal auth.Principal, actor []byte) error {
+	patch := map[string]any{"rejected": true, "reject_reason": reason, "approver": principal, "rejected_at": time.Now().UTC()}
+	_, err := s.finalize(ctx, id, "", patch, "human_rejected: "+reason, actor)
+	return err
 }
 
 func (s server) rejectFinding(w http.ResponseWriter, r *http.Request) {
@@ -137,8 +151,7 @@ func (s server) rejectFinding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	principal, actor := principalJSON(r)
-	patch := map[string]any{"rejected": true, "reject_reason": reason, "approver": principal, "rejected_at": time.Now().UTC()}
-	if _, err := s.finalize(r.Context(), id, "", patch, "human_rejected: "+reason, actor); errors.Is(err, pgx.ErrNoRows) {
+	if err := s.reject(r.Context(), id, reason, principal, actor); errors.Is(err, pgx.ErrNoRows) {
 		s.lost(w, r, id, "")
 		return
 	} else if err != nil {

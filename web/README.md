@@ -43,6 +43,23 @@ Pushing the same log again updates the existing findings instead of adding
 copies. Change a finding's state or assignee with `PATCH /findings/{id}`;
 every change is audited with the actor.
 
+## Tiebreaks
+
+When two agents disagree, the finding waits for a human. A `triager` resolves
+it with `POST /events/findings/{id}/approve/{agent}` or `/reject`, and exactly
+one of any racing requests wins. Reviewers can also answer on GitHub: add
+`issue_comment` to the webhook's events and comment
+
+```text
+/approve <agent> <finding-id>
+/reject <finding-id> [reason]
+```
+
+as the first line. Concord checks through the GitHub API (`GITHUB_TOKEN`) that
+the commenter has write access to the repository the finding belongs to, and
+records them as `github:<login>`. Comments from anyone else, or with no token
+set, are ignored and audited. Edited comments are never treated as commands.
+
 ## Credentials and roles
 
 - `CONCORD_API_KEYS` accepts a JSON array of objects with `id`, `key`, and
