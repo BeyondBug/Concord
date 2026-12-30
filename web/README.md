@@ -60,6 +60,22 @@ Findings that already carry a `concord:` tag are skipped, so running it again
 (for example from cron) only handles new findings. Tested against DefectDojo
 3.6.300 in CI.
 
+## AI suggestions
+
+Set `LLM_PROVIDER` to `anthropic`, `openai` or `ollama` to let a model draft a
+root cause, a fix and rollback steps for escalated findings:
+
+| Provider | Settings |
+| --- | --- |
+| `anthropic` | `ANTHROPIC_API_KEY` (or an `ant auth login` profile), `ANTHROPIC_MODEL` (default `claude-opus-5-6`, which needs 30-day data retention; use `claude-opus-5-5` under zero data retention) |
+| `openai` | Any OpenAI-compatible API: `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `OPENAI_API_KEY`, `OPENAI_MODEL` (required) |
+| `ollama` | `OLLAMA_BASE_URL` (default `http://localhost:11434`), `OLLAMA_MODEL` (default `llama3.2`) |
+
+The prompt carries the finding and its scanner evidence as data. The answer
+must match a JSON schema, and Concord labels it "AI suggestion" itself, so
+the label never depends on the model. A suggestion never decides anything
+and never runs: a person applies the fix and any rollback.
+
 ## HolmesGPT witness
 
 Set `HOLMESGPT_URL` (and optionally `HOLMESGPT_MODEL`) for the worker to let

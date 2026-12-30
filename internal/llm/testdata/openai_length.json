@@ -1,0 +1,1 @@
+{"id":"chatcmpl-Concord3","object":"chat.completion","created":1798000000,"model":"gpt-compatible-model","choices":[{"index":0,"message":{"role":"assistant","content":"{\"root_cause\":\"cut","refusal":null},"finish_reason":"length"}]}
