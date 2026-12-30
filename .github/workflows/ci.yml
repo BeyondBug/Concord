@@ -46,6 +46,7 @@ jobs:
       - name: Test
         env:
           CONCORD_TEST_POSTGRES_DSN: postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable
+          CONCORD_TEST_DOCKER: "1"
         run: go test -count=1 ./...
 
       - name: Check generated sqlc queries
