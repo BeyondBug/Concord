@@ -17,6 +17,7 @@ import (
 	"github.com/BeyondBug/Concord/internal/httpapi"
 	"github.com/BeyondBug/Concord/internal/sarif"
 	"github.com/BeyondBug/Concord/internal/store/db"
+	"github.com/BeyondBug/Concord/internal/testdb"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -27,7 +28,7 @@ func TestTriageChangesAreAudited(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
-	pool := migratedDatabase(t, ctx, dsn)
+	pool := testdb.Pool(t)
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "main.tf"), []byte("acl = \"public-read\"\n"), 0o600); err != nil {
 		t.Fatal(err)

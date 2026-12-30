@@ -15,6 +15,7 @@ import (
 	"github.com/BeyondBug/Concord/internal/auth"
 	"github.com/BeyondBug/Concord/internal/httpapi"
 	"github.com/BeyondBug/Concord/internal/store/db"
+	"github.com/BeyondBug/Concord/internal/testdb"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -25,7 +26,7 @@ func TestCommentCommandsNeedWriteAccess(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
-	pool := migratedDatabase(t, ctx, dsn)
+	pool := testdb.Pool(t)
 
 	github := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

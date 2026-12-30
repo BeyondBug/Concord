@@ -1,22 +1,16 @@
 package findings_test
 
 import (
-	"context"
-	"crypto/rand"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/BeyondBug/Concord/internal/findings"
 	"github.com/BeyondBug/Concord/internal/sarif"
-	"github.com/BeyondBug/Concord/internal/store"
 	"github.com/BeyondBug/Concord/internal/store/db"
-	"github.com/jackc/pgx/v5"
+	"github.com/BeyondBug/Concord/internal/testdb"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/jackc/pgx/v5/stdlib"
 )
 
 func checkout(t *testing.T, body string) string {
@@ -57,7 +51,7 @@ func TestIdenticalLinesGetDistinctFingerprints(t *testing.T) {
 }
 
 func TestRecordKeepsOneFindingAcrossScans(t *testing.T) {
-	pool := testDatabase(t)
+	pool := testdb.Pool(t)
 	ctx := t.Context()
 	q := db.New(pool)
 	first := []sarif.Result{{Tool: "checkov", RuleID: "CKV_AWS_20", Level: "error", File: "main.tf", StartLine: 2, EndLine: 2}}
@@ -79,45 +73,4 @@ func TestRecordKeepsOneFindingAcrossScans(t *testing.T) {
 	if err != nil || len(audit) != 1 || !strings.HasPrefix(audit[0].Reason, "DETECTED") {
 		t.Fatalf("audit = %+v, err = %v", audit, err)
 	}
-}
-
-func testDatabase(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-	dsn := os.Getenv("CONCORD_TEST_POSTGRES_DSN")
-	if dsn == "" {
-		t.Skip("set CONCORD_TEST_POSTGRES_DSN to run finding storage tests")
-	}
-	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
-	defer cancel()
-	admin, err := store.Open(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(admin.Close)
-	name := "concord_test_" + strings.ToLower(rand.Text())
-	if _, err := admin.Exec(ctx, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize()); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		_, _ = admin.Exec(ctx, "DROP DATABASE "+pgx.Identifier{name}.Sanitize()+" WITH (FORCE)")
-	})
-	config := admin.Config()
-	config.ConnConfig.Database = name
-	pool, err := pgxpool.NewWithConfig(ctx, config)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
-	migrationDB := stdlib.OpenDBFromPool(pool)
-	defer migrationDB.Close()
-	migrator, err := store.NewMigrator(migrationDB)
-	if err == nil {
-		_, err = migrator.Up(ctx)
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	return pool
 }
