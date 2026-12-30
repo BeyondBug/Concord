@@ -21,6 +21,7 @@ import (
 	"github.com/BeyondBug/Concord/internal/scanners"
 	"github.com/BeyondBug/Concord/internal/store"
 	"github.com/BeyondBug/Concord/internal/store/db"
+	"github.com/BeyondBug/Concord/internal/triage"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 )
@@ -59,7 +60,12 @@ func serve(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "WEBHOOK_SECRET is not set (or is a placeholder). Generate one with: openssl rand -hex 32")
 		return 1
 	}
-	if err := runServer(ctx, *listen, os.Getenv("CONCORD_DATABASE_URL"), authentication, []byte(secret), stdout); err != nil {
+	triageConfig, err := triageFromEnv()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if err := runServer(ctx, *listen, os.Getenv("CONCORD_DATABASE_URL"), authentication, []byte(secret), triageConfig, stdout); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
@@ -104,7 +110,7 @@ func gitHosts() []string {
 	return hosts
 }
 
-func runServer(ctx context.Context, address, dsn string, authentication *auth.Authenticator, secret []byte, stdout io.Writer) error {
+func runServer(ctx context.Context, address, dsn string, authentication *auth.Authenticator, secret []byte, triageConfig findings.TriageConfig, stdout io.Writer) error {
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
 		return err
@@ -128,7 +134,7 @@ func runServer(ctx context.Context, address, dsn string, authentication *auth.Au
 	server := &http.Server{
 		Handler: httpapi.NewHandler(httpapi.Config{
 			Pool: pool, Queries: db.New(pool), Auth: authentication, Provider: provider,
-			WebhookSecret: secret, GitHosts: gitHosts(),
+			WebhookSecret: secret, GitHosts: gitHosts(), Triage: triageConfig,
 			Enqueue: func(ctx context.Context, repository, cloneURL, sha string) (db.ConcordJob, error) {
 				return queue.Enqueue(ctx, pool, inserter, repository, cloneURL, sha)
 			},
@@ -166,6 +172,11 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	defer pool.Close()
+	triageConfig, err := triageFromEnv()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
 	rules, err := scanners.PrepareRules(ctx, os.Getenv("CONCORD_SEMGREP_RULES"))
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -175,6 +186,9 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	analyze := func(ctx context.Context, dir string, args queue.ScanArgs) error {
 		results, scanErr := scanners.RunAll(ctx, scanners.Default, dir, rules)
 		ids, err := findings.Record(ctx, pool, args.JobID, args.Repository, args.CommitSHA, dir, results)
+		if err == nil {
+			err = findings.Triage(ctx, pool, ids, args.JobID.String(), triageConfig)
+		}
 		log.Printf("scanned %s at %s: %d results, %d findings", args.Repository, args.CommitSHA, len(results), len(ids))
 		return errors.Join(scanErr, err)
 	}
@@ -195,4 +209,16 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// triageFromEnv reads θ from CONCORD_TRIAGE_THETA (default HIGH).
+func triageFromEnv() (findings.TriageConfig, error) {
+	config := findings.DefaultTriage
+	if theta := strings.ToUpper(strings.TrimSpace(os.Getenv("CONCORD_TRIAGE_THETA"))); theta != "" {
+		if !triage.ValidSeverity(theta) {
+			return config, fmt.Errorf("CONCORD_TRIAGE_THETA must be a severity, got %q", theta)
+		}
+		config.Theta = theta
+	}
+	return config, nil
 }

@@ -62,3 +62,20 @@ SELECT * FROM concord.findings WHERE id = $1 FOR UPDATE;
 UPDATE concord.findings SET state = sqlc.arg(state), assignee = sqlc.narg(assignee)
 WHERE id = sqlc.arg(id)
 RETURNING *;
+
+-- name: PendingFindings :many
+SELECT * FROM concord.findings
+WHERE id = ANY(sqlc.arg(ids)::text[]) AND path = 'pending'
+ORDER BY id
+FOR UPDATE;
+
+-- name: TriagedAtLocation :many
+-- Earlier triaged findings at the same place, for the gate's duplicate check.
+SELECT source, rule_id FROM concord.findings
+WHERE repo = sqlc.arg(repo) AND artifact = sqlc.arg(artifact)
+  AND start_line IS NOT DISTINCT FROM sqlc.narg(start_line)
+  AND path <> 'pending' AND id <> sqlc.arg(id);
+
+-- name: SetFindingDecision :exec
+UPDATE concord.findings SET path = sqlc.arg(path), agent = sqlc.narg(agent), result = sqlc.arg(result)
+WHERE id = sqlc.arg(id);

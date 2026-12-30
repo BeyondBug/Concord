@@ -1,9 +1,28 @@
 # Triage and arbitration scoring
 
 This is the target design from IJEDR2604250 (October 2026), Algorithms 1 and 2.
-Implementation is tracked in [#68](https://github.com/BeyondBug/Concord/issues/68).
-The current Python runtime still uses its earlier scoring logic. The paper's
-reported results come from a seeded simulation (`20261015`).
+The Go server implements it in `internal/triage` (pure functions) and
+`internal/findings/triage.go` (applied to stored findings), from
+[#68](https://github.com/BeyondBug/Concord/issues/68). The Python runtime still
+uses its earlier scoring logic. The paper's reported results come from a seeded
+simulation (`20261015`), not from this code.
+
+## In the Go server today
+
+- `θ` is set with `CONCORD_TRIAGE_THETA` (default `HIGH`). `w`, `β` and `δ`
+  use the defaults below.
+- The duplicate set `H` is earlier triaged findings in the same repository,
+  file and line whose rules map to the same class in
+  `benchmark/rulemap.yaml`, plus places already triaged in the same scan. So
+  Checkov and Trivy flagging one bucket count once.
+- The only deterministic rule so far is the known CVE rule: a `CVE-` rule ID
+  whose message gives the installed and fixed versions.
+- Verdicts come from the scanners: each agent's evidence is the results it
+  owns on the artifact (Checkov and Trivy belong to infra, Semgrep and others
+  to security). Scanners only say `risky`, so until the LLM agents land
+  (Stage 3) every escalation ends as `OWNER` or `AGREED`.
+- No rule has a benchmark precision yet (step 24), so a real disagreement
+  would go to human review.
 
 ## Triage gate (Algorithm 1, Equation 1)
 

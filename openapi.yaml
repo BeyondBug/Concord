@@ -813,7 +813,7 @@ components:
         violations is not a candidate, so it can never win.
       required: [score, violations]
       properties:
-        score: {type: number, minimum: 0, maximum: 1}
+        score: {type: number, minimum: 0}
         violations: {type: integer, minimum: 1}
 
     AgentAnalysis:
@@ -864,7 +864,13 @@ components:
             not: {required: [error]}
       properties:
         path: {$ref: "#/components/schemas/DecisionPath"}
-        reason: {type: string}
+        reason: {type: string, description: 'Gate reason in Go: DUPLICATE, RULE or ESCALATE.'}
+        decision:
+          type: string
+          enum: [NO_DECISION, OWNER, AGREED, AUTO_RESOLVED, HUMAN_REVIEW]
+          description: Arbitration outcome on the AI path (Go, step 17).
+        margin: {type: number, description: 'Relative margin (S1 - S2) / S1 (Equation 4).'}
+        remediation: {type: string, description: Fixed note from a matched deterministic rule.}
         agent: {type: [string, "null"], description: The winning agent, if any.}
         score: {type: number}
         gap: {type: number, description: Score gap between the top two candidates.}
@@ -873,8 +879,8 @@ components:
         needs_approval: {type: boolean}
         agents:
           type: object
-          description: Candidate agents keyed by domain, mapped to their score. Clients format these as numbers, so they stay numbers.
-          additionalProperties: {type: number, minimum: 0, maximum: 1}
+          description: Candidate agents keyed by domain, mapped to their Equation 3 score (0 when no score was needed or the rule is uncalibrated; up to 1.375). Clients format these as numbers, so they stay numbers.
+          additionalProperties: {type: number, minimum: 0}
         candidates:
           type: object
           description: Evidence behind each candidate (step 17), keyed like `agents`.
