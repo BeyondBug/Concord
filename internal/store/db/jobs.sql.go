@@ -41,6 +41,24 @@ func (q *Queries) CreateJob(ctx context.Context, arg CreateJobParams) (ConcordJo
 	return i, err
 }
 
+const finishJobAttempt = `-- name: FinishJobAttempt :exec
+UPDATE concord.jobs
+SET state = $1, error = $2,
+    finished_at = CASE WHEN $1 IN ('done', 'dead') THEN now() END
+WHERE id = $3
+`
+
+type FinishJobAttemptParams struct {
+	State string
+	Error pgtype.Text
+	ID    pgtype.UUID
+}
+
+func (q *Queries) FinishJobAttempt(ctx context.Context, arg FinishJobAttemptParams) error {
+	_, err := q.db.Exec(ctx, finishJobAttempt, arg.State, arg.Error, arg.ID)
+	return err
+}
+
 const getJob = `-- name: GetJob :one
 SELECT id, kind, state, repository, commit_sha, attempts, error, finding_ids, created_at, finished_at FROM concord.jobs WHERE id = $1
 `
@@ -61,4 +79,19 @@ func (q *Queries) GetJob(ctx context.Context, id pgtype.UUID) (ConcordJob, error
 		&i.FinishedAt,
 	)
 	return i, err
+}
+
+const startJobAttempt = `-- name: StartJobAttempt :exec
+UPDATE concord.jobs SET state = 'running', attempts = $1, error = NULL
+WHERE id = $2
+`
+
+type StartJobAttemptParams struct {
+	Attempts int32
+	ID       pgtype.UUID
+}
+
+func (q *Queries) StartJobAttempt(ctx context.Context, arg StartJobAttemptParams) error {
+	_, err := q.db.Exec(ctx, startJobAttempt, arg.Attempts, arg.ID)
+	return err
 }
