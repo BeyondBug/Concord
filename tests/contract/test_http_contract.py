@@ -236,3 +236,43 @@ def test_approver_identity_comes_from_the_credential(api, cases):
     assert response.json()["approver"]["subject"] == cases["approver_subject"]
     decision = assert_finalized(api, finding_id, "human_approved")
     assert decision["actor"]["subject"] == cases["approver_subject"]
+
+
+def post_comment(api, post_github, cases, login, text):
+    payload = {
+        "action": "created",
+        "repository": {"full_name": cases["comments"]["repository"]},
+        "issue": {"number": 1, "pull_request": {}},
+        "comment": {"body": text, "user": {"login": login}},
+    }
+    with httpx.Client(base_url=api.base_url, timeout=15) as webhook:
+        response = post_github(webhook, payload, {"X-GitHub-Event": "issue_comment"})
+    assert response.status_code == 202
+    return response.json()
+
+
+def test_pr_comment_from_writer_resolves_once(api, cases, post_github, webhook_secret):
+    finding_id = pending_case(api, cases, "comment_writer")["id"]
+    writer = cases["comments"]["writer"]
+    command = f"/approve {cases['approval_agent']} {finding_id}"
+    replies = race(
+        lambda: post_comment(api, post_github, cases, writer, command),
+        lambda: post_comment(api, post_github, cases, writer, command),
+    )
+    assert sorted(reply["status"] for reply in replies) == ["approved", "ignored"]
+    decision = assert_finalized(api, finding_id, "human_approved")
+    assert decision["actor"]["subject"] == f"github:{writer}"
+
+
+def test_pr_comment_without_write_access_is_ignored_and_audited(api, cases, post_github, webhook_secret):
+    finding_id = pending_case(api, cases, "comment_reader")["id"]
+    reader = cases["comments"]["reader"]
+    reply = post_comment(api, post_github, cases, reader, f"/approve {cases['approval_agent']} {finding_id}")
+    assert reply["status"] == "ignored"
+    assert finding_id in pending_ids(api)
+    assert not final_decisions(api, finding_id)
+    entries = api.get("/audit/", params={"finding_id": finding_id, "limit": 1000}).raise_for_status().json()["entries"]
+    assert any(
+        entry["reason"].startswith("approval_command_ignored:") and reader in entry["reason"]
+        for entry in entries
+    )
