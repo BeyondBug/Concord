@@ -17,7 +17,9 @@ import (
 	"github.com/BeyondBug/Concord/internal/findings"
 	"github.com/BeyondBug/Concord/internal/holmes"
 	"github.com/BeyondBug/Concord/internal/httpapi"
+	"github.com/BeyondBug/Concord/internal/llm"
 	"github.com/BeyondBug/Concord/internal/queue"
+	"github.com/BeyondBug/Concord/internal/report"
 	"github.com/BeyondBug/Concord/internal/scan"
 	"github.com/BeyondBug/Concord/internal/scanners"
 	"github.com/BeyondBug/Concord/internal/store"
@@ -186,6 +188,12 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	defer os.RemoveAll(rules)
+	model, err := llm.FromEnv()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	github := report.GitHub{Token: os.Getenv("GITHUB_TOKEN"), API: os.Getenv("CONCORD_GITHUB_API_URL")}
 	analyze := func(ctx context.Context, dir string, args queue.ScanArgs) error {
 		results, scanErr := scanners.RunAll(ctx, scanners.Default, dir, rules)
 		ids, err := findings.Record(ctx, pool, args.JobID, args.Repository, args.CommitSHA, dir, results)
@@ -193,6 +201,10 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			err = findings.Triage(ctx, pool, ids, args.JobID.String(), triageConfig, scannerNames()...)
 		}
 		log.Printf("scanned %s at %s: %d results, %d findings", args.Repository, args.CommitSHA, len(results), len(ids))
+		if scanErr == nil && err == nil {
+			// A failed attempt is retried, so only a complete run is reported.
+			report.Run(ctx, pool, github, model, args.Repository, args.CommitSHA, ids)
+		}
 		return errors.Join(scanErr, err)
 	}
 	client, err := queue.NewClient(pool, scan.Scanner(analyze), queue.Options{Workers: 2})

@@ -76,6 +76,16 @@ must match a JSON schema, and Concord labels it "AI suggestion" itself, so
 the label never depends on the model. A suggestion never decides anything
 and never runs: a person applies the fix and any rollback.
 
+## Pull request comment
+
+When the worker has `GITHUB_TOKEN` (permission to write pull request
+comments), each completed scan updates one Concord comment on every open pull
+request that contains the scanned commit. Later runs edit that comment rather
+than adding new ones. It lists the escalated findings, the `/approve` and
+`/reject` commands for those waiting on a person and, when `LLM_PROVIDER` is
+set, the labeled AI suggestion for each (at most 10 per run). Rollback steps
+are guidance only: Concord never runs them.
+
 ## HolmesGPT witness
 
 Set `HOLMESGPT_URL` (and optionally `HOLMESGPT_MODEL`) for the worker to let
