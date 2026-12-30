@@ -21,6 +21,18 @@ variables before running the suite.
 python -m pytest -q tests/contract
 ```
 
+To run it against the Go server with everything provisioned (Postgres, a local
+HTTPS git server, a fake GitHub issue API and the seeded approval fixtures):
+
+```sh
+CONCORD_TEST_CONTRACT=1 CONCORD_TEST_POSTGRES_DSN=postgresql://... \
+  go test -count=1 -v ./internal/contract
+```
+
+It needs Docker with the scanner images and a Python with `requirements/dev.txt`
+(`CONCORD_CONTRACT_PYTHON` picks the interpreter). CI runs it in the
+`scanners` job.
+
 ## Fixture manifest
 
 Provision the fixture on the target using its own deployment tools. Use a fresh

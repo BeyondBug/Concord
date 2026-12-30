@@ -29,15 +29,23 @@ type ConcordAuditHead struct {
 }
 
 type ConcordFinding struct {
-	ID        string
-	Severity  string
-	Artifact  string
-	Repo      string
-	Source    string
-	Path      string
-	Agent     pgtype.Text
-	Result    []byte
-	CreatedAt pgtype.Timestamptz
+	ID          string
+	Severity    string
+	Artifact    string
+	Repo        string
+	Source      string
+	Path        string
+	Agent       pgtype.Text
+	Result      []byte
+	CreatedAt   pgtype.Timestamptz
+	Fingerprint pgtype.Text
+	RuleID      pgtype.Text
+	StartLine   pgtype.Int4
+	EndLine     pgtype.Int4
+	CommitSha   pgtype.Text
+	State       string
+	Assignee    pgtype.Text
+	LastSeenAt  pgtype.Timestamptz
 }
 
 type ConcordJob struct {

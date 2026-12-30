@@ -226,6 +226,7 @@ paths:
     patch:
       tags: [findings]
       operationId: updateFinding
+      x-concord-go-issue: 67
       summary: Change a finding's state or assignee
       x-concord-status: planned
       x-concord-issue: 67
@@ -272,6 +273,7 @@ paths:
     get:
       tags: [approvals]
       operationId: listPendingApprovals
+      x-concord-go-issue: 69
       summary: AI-path findings waiting for a human tiebreak
       x-concord-status: current
       x-concord-role: viewer
@@ -302,6 +304,7 @@ paths:
     post:
       tags: [approvals]
       operationId: approveFinding
+      x-concord-go-issue: 69
       summary: Resolve a tiebreak by choosing the winning agent
       x-concord-status: changed
       x-concord-issue: 69
@@ -335,6 +338,7 @@ paths:
     post:
       tags: [approvals]
       operationId: rejectFinding
+      x-concord-go-issue: 69
       summary: Reject a pending finding
       x-concord-status: changed
       x-concord-issue: 69
@@ -360,6 +364,7 @@ paths:
     post:
       tags: [approvals]
       operationId: expireApprovals
+      x-concord-go-issue: 69
       summary: Expire pending approvals older than a cutoff
       x-concord-status: changed
       x-concord-issue: 69
@@ -397,6 +402,7 @@ paths:
     post:
       tags: [scans]
       operationId: githubWebhook
+      x-concord-go-issue: 63
       summary: GitHub push webhook
       security: []
       x-concord-status: changed
@@ -514,6 +520,7 @@ paths:
     get:
       tags: [scans]
       operationId: getJob
+      x-concord-go-issue: 63
       summary: Status of a scan or ingest job
       x-concord-status: planned
       x-concord-issue: 62
@@ -531,6 +538,7 @@ paths:
     post:
       tags: [ingest]
       operationId: ingestSarif
+      x-concord-go-issue: 66
       summary: Push findings from any tool as SARIF 2.1.0
       x-concord-status: planned
       x-concord-issue: 66
@@ -553,7 +561,7 @@ paths:
             schema: {$ref: "#/components/schemas/SarifLog"}
       responses:
         "202":
-          description: Queued for triage.
+          description: Stored as findings pending triage. The job is already finished; read it for the finding IDs.
           content:
             application/json:
               schema:
@@ -568,6 +576,7 @@ paths:
               schema: {$ref: "#/components/schemas/Error"}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/ValidationError"}
         "413":
           description: The log is larger than the configured limit.
           content:
@@ -735,7 +744,8 @@ components:
 
     DecisionPath:
       type: string
-      enum: [fast_path, ai_path]
+      enum: [pending, fast_path, ai_path]
+      description: '`pending` means a scanner reported it and triage has not routed it yet (Go, step 16).'
 
     FindingState:
       type: string
@@ -807,7 +817,7 @@ components:
         violations is not a candidate, so it can never win.
       required: [score, violations]
       properties:
-        score: {type: number, minimum: 0, maximum: 1}
+        score: {type: number, minimum: 0}
         violations: {type: integer, minimum: 1}
 
     AgentAnalysis:
@@ -858,7 +868,13 @@ components:
             not: {required: [error]}
       properties:
         path: {$ref: "#/components/schemas/DecisionPath"}
-        reason: {type: string}
+        reason: {type: string, description: 'Gate reason in Go: DUPLICATE, RULE or ESCALATE.'}
+        decision:
+          type: string
+          enum: [NO_DECISION, OWNER, AGREED, AUTO_RESOLVED, HUMAN_REVIEW]
+          description: Arbitration outcome on the AI path (Go, step 17).
+        margin: {type: number, description: 'Relative margin (S1 - S2) / S1 (Equation 4).'}
+        remediation: {type: string, description: Fixed note from a matched deterministic rule.}
         agent: {type: [string, "null"], description: The winning agent, if any.}
         score: {type: number}
         gap: {type: number, description: Score gap between the top two candidates.}
@@ -867,8 +883,8 @@ components:
         needs_approval: {type: boolean}
         agents:
           type: object
-          description: Candidate agents keyed by domain, mapped to their score. Clients format these as numbers, so they stay numbers.
-          additionalProperties: {type: number, minimum: 0, maximum: 1}
+          description: Candidate agents keyed by domain, mapped to their Equation 3 score (0 when no score was needed or the rule is uncalibrated; up to 1.375). Clients format these as numbers, so they stay numbers.
+          additionalProperties: {type: number, minimum: 0}
         candidates:
           type: object
           description: Evidence behind each candidate (step 17), keyed like `agents`.

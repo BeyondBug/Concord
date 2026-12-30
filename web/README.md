@@ -8,6 +8,41 @@ before running `go run ./cmd/concord serve`. Open `http://127.0.0.1:8080` for
 the default listener. The server applies the Go schema migrations at startup.
 Use TLS in front of the listener for deployment beyond loopback.
 
+## Scans
+
+`serve` also needs `WEBHOOK_SECRET` (generate one with `openssl rand -hex 32`)
+and refuses to start without it. Point a GitHub push webhook at
+`/events/github` with the same secret. A signed push queues a scan job and
+returns its ID; `GET /jobs/{job_id}` reports its state. The clone URL must be
+HTTPS on a host listed in `CONCORD_GIT_HOSTS` (comma-separated, default
+`github.com`).
+
+Run `go run ./cmd/concord worker` with the same `CONCORD_DATABASE_URL` to work
+the queue. The worker fetches exactly the pushed commit into a temporary
+directory and deletes it afterwards. A scan that fails five times is recorded
+as `dead`. Only public repositories can be fetched for now.
+
+The worker runs Trivy, Checkov and Semgrep on each checkout, one Docker
+container per scanner, with no network, a read-only source and CPU, memory and
+time limits. It needs access to a Docker daemon and should run as a non-root
+user. Semgrep reads its rules from `CONCORD_SEMGREP_RULES` (a YAML file); when
+that is unset the worker downloads the `p/default` registry ruleset once at
+start, outside the sandbox. Each violation becomes one finding with a
+stable fingerprint, pending triage.
+
+Any other tool can push results as SARIF 2.1.0 (up to 20 MiB) with a
+`triager` credential:
+
+```sh
+curl -X POST -H "X-API-Key: $KEY" -H 'Content-Type: application/sarif+json' \
+  --data-binary @results.sarif \
+  "http://127.0.0.1:8080/ingest/sarif?repository=owner/repo&commit=$SHA"
+```
+
+Pushing the same log again updates the existing findings instead of adding
+copies. Change a finding's state or assignee with `PATCH /findings/{id}`;
+every change is audited with the actor.
+
 ## Credentials and roles
 
 - `CONCORD_API_KEYS` accepts a JSON array of objects with `id`, `key`, and
