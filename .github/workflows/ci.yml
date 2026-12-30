@@ -106,7 +106,7 @@ jobs:
       # Tokenless upload via OIDC. continue-on-error: fail_ci_if_error does not cover
       # a failed ID-token request, and coverage upload must never block a merge.
       - continue-on-error: true
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: coverage.xml
           use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
