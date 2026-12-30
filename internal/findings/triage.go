@@ -6,7 +6,9 @@ import (
 	"slices"
 	"strconv"
 	"sync"
+	"time"
 
+	"github.com/BeyondBug/Concord/internal/holmes"
 	"github.com/BeyondBug/Concord/internal/store/db"
 	"github.com/BeyondBug/Concord/internal/triage"
 	"github.com/jackc/pgx/v5"
@@ -14,12 +16,22 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// TriageConfig holds θ, the arbitration constants and the rule precision.
+// TriageConfig holds θ, the arbitration constants, the rule precision and the optional witness.
 type TriageConfig struct {
 	Theta     string
 	Params    triage.Params
 	Precision triage.Precision
+	Witness   Witness // nil: e = 0 for every verdict
 }
+
+// Witness corroborates a flagged artifact from live observability (HolmesGPT).
+type Witness interface {
+	Corroborate(ctx context.Context, s holmes.Subject) (holmes.Witness, error)
+}
+
+// witnessTimeout bounds one HolmesGPT question.
+// shortcut: the call runs inside the triage transaction, holding this batch's row locks; move it before the transaction if that blocks scans.
+const witnessTimeout = 60 * time.Second
 
 // DefaultTriage is θ = HIGH with the paper's constants and no calibrated rules yet.
 // shortcut: no rule precision until the benchmark publishes it (step 24, #75), so any disagreement goes to review.
@@ -92,11 +104,15 @@ func Triage(ctx context.Context, pool *pgxpool.Pool, ids []string, correlation s
 			byArtifact[row.Artifact] = append(byArtifact[row.Artifact], row)
 		}
 		for _, group := range byArtifact {
+			verdicts := verdictsFor(group, details, ran)
+			witness := corroborate(ctx, config.Witness, group[0], verdicts)
 			for _, row := range group {
 				owner := triage.Owner(row.Source)
-				verdicts := verdictsFor(group, details, ran)
 				outcome := triage.Arbitrate(owner, verdicts, config.Precision, config.Params)
 				result := aiResult(outcome, verdicts, details[row.ID], config)
+				if witness != nil {
+					result["witness"] = witness
+				}
 				if err := decide(ctx, q, row, "ai_path", outcome.Winner, result,
 					triage.Escalate+" "+outcome.Decision, correlation); err != nil {
 					return err
@@ -141,6 +157,42 @@ func verdictsFor(group []db.ConcordFinding, details map[string]stored, ran []str
 		out = append(out, *byAgent[agent])
 	}
 	return out
+}
+
+// corroborate asks the witness about an artifact where eligible verdicts
+// disagree (when all agree the outcome is AGREED whatever e is) and sets e_k
+// on the risky verdicts whose claims it confirms. It returns what to record,
+// or nil. A failing witness leaves every e_k = 0; it never fails triage.
+func corroborate(ctx context.Context, w Witness, row db.ConcordFinding, verdicts []triage.Verdict) map[string]any {
+	if w == nil {
+		return nil
+	}
+	subject := holmes.Subject{Repo: row.Repo, Artifact: row.Artifact}
+	acceptable := false
+	for _, v := range verdicts {
+		if !v.Eligible() {
+			continue
+		}
+		if v.Verdict == "risky" {
+			subject.Claims = append(subject.Claims, holmes.Claim{Agent: v.Agent, Severity: v.Severity, Evidence: v.Evidence})
+		} else {
+			acceptable = true
+		}
+	}
+	if !acceptable || len(subject.Claims) == 0 {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, witnessTimeout)
+	defer cancel()
+	answer, err := w.Corroborate(ctx, subject)
+	if err != nil {
+		return map[string]any{"corroborated": []string{}, "error": err.Error()}
+	}
+	for i, v := range verdicts {
+		verdicts[i].Witnessed = v.Eligible() && v.Verdict == "risky" && slices.Contains(answer.Corroborated, v.Agent)
+	}
+	return map[string]any{"corroborated": answer.Corroborated, "claimed": answer.Claimed,
+		"observations": answer.Observations, "tools": answer.Tools}
 }
 
 func rank(severity string) int {
