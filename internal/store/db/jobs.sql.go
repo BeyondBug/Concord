@@ -81,6 +81,20 @@ func (q *Queries) GetJob(ctx context.Context, id pgtype.UUID) (ConcordJob, error
 	return i, err
 }
 
+const setJobFindings = `-- name: SetJobFindings :exec
+UPDATE concord.jobs SET finding_ids = $1 WHERE id = $2
+`
+
+type SetJobFindingsParams struct {
+	FindingIds []string
+	ID         pgtype.UUID
+}
+
+func (q *Queries) SetJobFindings(ctx context.Context, arg SetJobFindingsParams) error {
+	_, err := q.db.Exec(ctx, setJobFindings, arg.FindingIds, arg.ID)
+	return err
+}
+
 const startJobAttempt = `-- name: StartJobAttempt :exec
 UPDATE concord.jobs SET state = 'running', attempts = $1, error = NULL
 WHERE id = $2

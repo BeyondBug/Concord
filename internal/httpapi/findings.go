@@ -17,18 +17,22 @@ import (
 var (
 	findingID  = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,200}$`)
 	severities = []string{"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL"}
+	states     = []string{"open", "assigned", "suppressed", "false_positive", "resolved"}
 )
 
 type finding struct {
-	ID        string          `json:"id"`
-	Severity  string          `json:"severity"`
-	Artifact  string          `json:"artifact"`
-	Repo      string          `json:"repo"`
-	Source    string          `json:"source"`
-	Path      string          `json:"path"`
-	Agent     *string         `json:"agent"`
-	Result    json.RawMessage `json:"result"`
-	Timestamp time.Time       `json:"timestamp"`
+	ID          string          `json:"id"`
+	Severity    string          `json:"severity"`
+	Artifact    string          `json:"artifact"`
+	Repo        string          `json:"repo"`
+	Source      string          `json:"source"`
+	Path        string          `json:"path"`
+	Agent       *string         `json:"agent"`
+	Result      json.RawMessage `json:"result"`
+	Timestamp   time.Time       `json:"timestamp"`
+	Fingerprint *string         `json:"fingerprint,omitempty"`
+	State       string          `json:"state"`
+	Assignee    *string         `json:"assignee"`
 }
 
 func findingResponse(row db.ConcordFinding) finding {
@@ -36,6 +40,7 @@ func findingResponse(row db.ConcordFinding) finding {
 		ID: row.ID, Severity: row.Severity, Artifact: row.Artifact, Repo: row.Repo,
 		Source: row.Source, Path: row.Path, Agent: nullable(row.Agent),
 		Result: row.Result, Timestamp: row.CreatedAt.Time.UTC(),
+		Fingerprint: nullable(row.Fingerprint), State: row.State, Assignee: nullable(row.Assignee),
 	}
 }
 
@@ -58,19 +63,24 @@ func (s server) listFindings(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	severity, path := params.Get("severity"), params.Get("path")
+	severity, path, state := params.Get("severity"), params.Get("path"), params.Get("state")
 	if params.Has("severity") && !slices.Contains(severities, strings.ToUpper(severity)) {
 		problem(w, http.StatusUnprocessableEntity, "Invalid severity")
 		return
 	}
-	if params.Has("path") && path != "fast_path" && path != "ai_path" {
+	if params.Has("path") && path != "fast_path" && path != "ai_path" && path != "pending" {
 		problem(w, http.StatusUnprocessableEntity, "Invalid path")
+		return
+	}
+	if params.Has("state") && !slices.Contains(states, state) {
+		problem(w, http.StatusUnprocessableEntity, "Invalid state")
 		return
 	}
 	severityFilter := pgtype.Text{String: strings.ToUpper(severity), Valid: params.Has("severity")}
 	pathFilter := pgtype.Text{String: path, Valid: params.Has("path")}
 	rows, err := s.queries.ListFindings(r.Context(), db.ListFindingsParams{
 		Severity: severityFilter, Path: pathFilter, RowLimit: limit,
+		State: pgtype.Text{String: state, Valid: params.Has("state")},
 	})
 	if err != nil {
 		dbProblem(w, err)
@@ -85,9 +95,9 @@ func (s server) listFindings(w http.ResponseWriter, r *http.Request) {
 	for _, row := range counts {
 		stats.Total += row.Total
 		stats.Fast += row.Fast
+		stats.AI += row.Ai
 		stats.Tiebreaks += row.Tiebreaks
 	}
-	stats.AI = stats.Total - stats.Fast
 
 	findings := make([]finding, 0, len(rows))
 	for _, row := range rows {
@@ -98,6 +108,7 @@ func (s server) listFindings(w http.ResponseWriter, r *http.Request) {
 		"filters": map[string]*string{
 			"severity": nullable(pgtype.Text{String: severity, Valid: params.Has("severity")}),
 			"path":     nullable(pathFilter),
+			"state":    nullable(pgtype.Text{String: state, Valid: params.Has("state")}),
 		},
 	})
 }

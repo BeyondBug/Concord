@@ -14,7 +14,7 @@ import (
 const createFinding = `-- name: CreateFinding :one
 INSERT INTO concord.findings (id, severity, artifact, repo, source, path, agent, result)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING id, severity, artifact, repo, source, path, agent, result, created_at
+RETURNING id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at
 `
 
 type CreateFindingParams struct {
@@ -50,6 +50,14 @@ func (q *Queries) CreateFinding(ctx context.Context, arg CreateFindingParams) (C
 		&i.Agent,
 		&i.Result,
 		&i.CreatedAt,
+		&i.Fingerprint,
+		&i.RuleID,
+		&i.StartLine,
+		&i.EndLine,
+		&i.CommitSha,
+		&i.State,
+		&i.Assignee,
+		&i.LastSeenAt,
 	)
 	return i, err
 }
@@ -57,6 +65,7 @@ func (q *Queries) CreateFinding(ctx context.Context, arg CreateFindingParams) (C
 const findingCounts = `-- name: FindingCounts :many
 SELECT severity, count(*) AS total,
     count(*) FILTER (WHERE path = 'fast_path') AS fast,
+    count(*) FILTER (WHERE path = 'ai_path') AS ai,
     count(*) FILTER (WHERE path = 'ai_path'
         AND result->'auto_resolved' = 'false'::jsonb
         AND coalesce(result->>'approved_by', '') = ''
@@ -70,6 +79,7 @@ type FindingCountsRow struct {
 	Severity  string
 	Total     int64
 	Fast      int64
+	Ai        int64
 	Tiebreaks int64
 }
 
@@ -86,6 +96,7 @@ func (q *Queries) FindingCounts(ctx context.Context) ([]FindingCountsRow, error)
 			&i.Severity,
 			&i.Total,
 			&i.Fast,
+			&i.Ai,
 			&i.Tiebreaks,
 		); err != nil {
 			return nil, err
@@ -99,7 +110,7 @@ func (q *Queries) FindingCounts(ctx context.Context) ([]FindingCountsRow, error)
 }
 
 const getFinding = `-- name: GetFinding :one
-SELECT id, severity, artifact, repo, source, path, agent, result, created_at FROM concord.findings WHERE id = $1
+SELECT id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at FROM concord.findings WHERE id = $1
 `
 
 func (q *Queries) GetFinding(ctx context.Context, id string) (ConcordFinding, error) {
@@ -115,26 +126,41 @@ func (q *Queries) GetFinding(ctx context.Context, id string) (ConcordFinding, er
 		&i.Agent,
 		&i.Result,
 		&i.CreatedAt,
+		&i.Fingerprint,
+		&i.RuleID,
+		&i.StartLine,
+		&i.EndLine,
+		&i.CommitSha,
+		&i.State,
+		&i.Assignee,
+		&i.LastSeenAt,
 	)
 	return i, err
 }
 
 const listFindings = `-- name: ListFindings :many
-SELECT id, severity, artifact, repo, source, path, agent, result, created_at FROM concord.findings
+SELECT id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at FROM concord.findings
 WHERE ($1::text IS NULL OR severity = $1)
   AND ($2::text IS NULL OR path = $2)
+  AND ($3::text IS NULL OR state = $3)
 ORDER BY created_at DESC, id DESC
-LIMIT $3
+LIMIT $4
 `
 
 type ListFindingsParams struct {
 	Severity pgtype.Text
 	Path     pgtype.Text
+	State    pgtype.Text
 	RowLimit int32
 }
 
 func (q *Queries) ListFindings(ctx context.Context, arg ListFindingsParams) ([]ConcordFinding, error) {
-	rows, err := q.db.Query(ctx, listFindings, arg.Severity, arg.Path, arg.RowLimit)
+	rows, err := q.db.Query(ctx, listFindings,
+		arg.Severity,
+		arg.Path,
+		arg.State,
+		arg.RowLimit,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -152,6 +178,14 @@ func (q *Queries) ListFindings(ctx context.Context, arg ListFindingsParams) ([]C
 			&i.Agent,
 			&i.Result,
 			&i.CreatedAt,
+			&i.Fingerprint,
+			&i.RuleID,
+			&i.StartLine,
+			&i.EndLine,
+			&i.CommitSha,
+			&i.State,
+			&i.Assignee,
+			&i.LastSeenAt,
 		); err != nil {
 			return nil, err
 		}
@@ -211,4 +245,123 @@ func (q *Queries) ListIncidents(ctx context.Context, rowLimit int32) ([]ListInci
 		return nil, err
 	}
 	return items, nil
+}
+
+const lockFinding = `-- name: LockFinding :one
+SELECT id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at FROM concord.findings WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) LockFinding(ctx context.Context, id string) (ConcordFinding, error) {
+	row := q.db.QueryRow(ctx, lockFinding, id)
+	var i ConcordFinding
+	err := row.Scan(
+		&i.ID,
+		&i.Severity,
+		&i.Artifact,
+		&i.Repo,
+		&i.Source,
+		&i.Path,
+		&i.Agent,
+		&i.Result,
+		&i.CreatedAt,
+		&i.Fingerprint,
+		&i.RuleID,
+		&i.StartLine,
+		&i.EndLine,
+		&i.CommitSha,
+		&i.State,
+		&i.Assignee,
+		&i.LastSeenAt,
+	)
+	return i, err
+}
+
+const updateFindingTriage = `-- name: UpdateFindingTriage :one
+UPDATE concord.findings SET state = $1, assignee = $2
+WHERE id = $3
+RETURNING id, severity, artifact, repo, source, path, agent, result, created_at, fingerprint, rule_id, start_line, end_line, commit_sha, state, assignee, last_seen_at
+`
+
+type UpdateFindingTriageParams struct {
+	State    string
+	Assignee pgtype.Text
+	ID       string
+}
+
+func (q *Queries) UpdateFindingTriage(ctx context.Context, arg UpdateFindingTriageParams) (ConcordFinding, error) {
+	row := q.db.QueryRow(ctx, updateFindingTriage, arg.State, arg.Assignee, arg.ID)
+	var i ConcordFinding
+	err := row.Scan(
+		&i.ID,
+		&i.Severity,
+		&i.Artifact,
+		&i.Repo,
+		&i.Source,
+		&i.Path,
+		&i.Agent,
+		&i.Result,
+		&i.CreatedAt,
+		&i.Fingerprint,
+		&i.RuleID,
+		&i.StartLine,
+		&i.EndLine,
+		&i.CommitSha,
+		&i.State,
+		&i.Assignee,
+		&i.LastSeenAt,
+	)
+	return i, err
+}
+
+const upsertScanFinding = `-- name: UpsertScanFinding :one
+INSERT INTO concord.findings (id, severity, artifact, repo, source, path, result,
+    fingerprint, rule_id, start_line, end_line, commit_sha)
+VALUES ($1, $2, $3, $4, $5, 'pending',
+    $6, $7, $8, $9, $10,
+    $11)
+ON CONFLICT (fingerprint) DO UPDATE SET
+    start_line = EXCLUDED.start_line, end_line = EXCLUDED.end_line,
+    commit_sha = EXCLUDED.commit_sha, last_seen_at = now(),
+    result = CASE WHEN concord.findings.path = 'pending' THEN EXCLUDED.result ELSE concord.findings.result END
+RETURNING id, (xmax = 0)::boolean AS inserted
+`
+
+type UpsertScanFindingParams struct {
+	ID          string
+	Severity    string
+	Artifact    string
+	Repo        string
+	Source      string
+	Result      []byte
+	Fingerprint pgtype.Text
+	RuleID      pgtype.Text
+	StartLine   pgtype.Int4
+	EndLine     pgtype.Int4
+	CommitSha   pgtype.Text
+}
+
+type UpsertScanFindingRow struct {
+	ID       string
+	Inserted bool
+}
+
+// A violation seen again keeps its row, ID and triage state; only where and
+// when it was last seen change.
+func (q *Queries) UpsertScanFinding(ctx context.Context, arg UpsertScanFindingParams) (UpsertScanFindingRow, error) {
+	row := q.db.QueryRow(ctx, upsertScanFinding,
+		arg.ID,
+		arg.Severity,
+		arg.Artifact,
+		arg.Repo,
+		arg.Source,
+		arg.Result,
+		arg.Fingerprint,
+		arg.RuleID,
+		arg.StartLine,
+		arg.EndLine,
+		arg.CommitSha,
+	)
+	var i UpsertScanFindingRow
+	err := row.Scan(&i.ID, &i.Inserted)
+	return i, err
 }

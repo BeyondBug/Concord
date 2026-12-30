@@ -10,12 +10,14 @@ SELECT * FROM concord.findings WHERE id = $1;
 SELECT * FROM concord.findings
 WHERE (sqlc.narg(severity)::text IS NULL OR severity = sqlc.narg(severity))
   AND (sqlc.narg(path)::text IS NULL OR path = sqlc.narg(path))
+  AND (sqlc.narg(state)::text IS NULL OR state = sqlc.narg(state))
 ORDER BY created_at DESC, id DESC
 LIMIT sqlc.arg(row_limit);
 
 -- name: FindingCounts :many
 SELECT severity, count(*) AS total,
     count(*) FILTER (WHERE path = 'fast_path') AS fast,
+    count(*) FILTER (WHERE path = 'ai_path') AS ai,
     count(*) FILTER (WHERE path = 'ai_path'
         AND result->'auto_resolved' = 'false'::jsonb
         AND coalesce(result->>'approved_by', '') = ''
@@ -38,3 +40,25 @@ GROUP BY artifact
 ORDER BY min(array_position(ARRAY['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'], severity)),
     finding_count DESC, last_seen DESC, artifact
 LIMIT sqlc.arg(row_limit);
+
+-- name: UpsertScanFinding :one
+-- A violation seen again keeps its row, ID and triage state; only where and
+-- when it was last seen change.
+INSERT INTO concord.findings (id, severity, artifact, repo, source, path, result,
+    fingerprint, rule_id, start_line, end_line, commit_sha)
+VALUES (sqlc.arg(id), sqlc.arg(severity), sqlc.arg(artifact), sqlc.arg(repo), sqlc.arg(source), 'pending',
+    sqlc.arg(result), sqlc.arg(fingerprint), sqlc.arg(rule_id), sqlc.arg(start_line), sqlc.arg(end_line),
+    sqlc.arg(commit_sha))
+ON CONFLICT (fingerprint) DO UPDATE SET
+    start_line = EXCLUDED.start_line, end_line = EXCLUDED.end_line,
+    commit_sha = EXCLUDED.commit_sha, last_seen_at = now(),
+    result = CASE WHEN concord.findings.path = 'pending' THEN EXCLUDED.result ELSE concord.findings.result END
+RETURNING id, (xmax = 0)::boolean AS inserted;
+
+-- name: LockFinding :one
+SELECT * FROM concord.findings WHERE id = $1 FOR UPDATE;
+
+-- name: UpdateFindingTriage :one
+UPDATE concord.findings SET state = sqlc.arg(state), assignee = sqlc.narg(assignee)
+WHERE id = sqlc.arg(id)
+RETURNING *;
