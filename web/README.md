@@ -20,8 +20,15 @@ HTTPS on a host listed in `CONCORD_GIT_HOSTS` (comma-separated, default
 Run `go run ./cmd/concord worker` with the same `CONCORD_DATABASE_URL` to work
 the queue. The worker fetches exactly the pushed commit into a temporary
 directory and deletes it afterwards. A scan that fails five times is recorded
-as `dead`. Until the scanners land (step 14) the worker only verifies the
-checkout. Only public repositories can be fetched for now.
+as `dead`. Only public repositories can be fetched for now.
+
+The worker runs Trivy, Checkov and Semgrep on each checkout, one Docker
+container per scanner, with no network, a read-only source and CPU, memory and
+time limits. It needs access to a Docker daemon and should run as a non-root
+user. Semgrep reads its rules from `CONCORD_SEMGREP_RULES` (a YAML file); when
+that is unset the worker downloads the `p/default` registry ruleset once at
+start, outside the sandbox. Results are logged until findings are stored
+(step 16).
 
 ## Credentials and roles
 

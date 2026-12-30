@@ -60,6 +60,33 @@ jobs:
           git diff --exit-code -- internal/store/db
           test -z "$(git status --porcelain --untracked-files=all -- internal/store/db)"
 
+  scanners:
+    # Step 14: Trivy, Checkov and Semgrep, offline in the sandbox, on the pinned benchmark repos.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Fetch the benchmark repos
+        run: |
+          python -m pip install --quiet pyyaml
+          python -m benchmark.fetch
+
+      - name: Run the scanners
+        env:
+          CONCORD_TEST_SCANNERS: "1"
+        run: go test -count=1 -v -run TestScanners ./internal/scanners
+
   test:
     runs-on: ubuntu-latest
     steps:
