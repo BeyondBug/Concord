@@ -4,8 +4,10 @@ import (
 	"errors"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"regexp"
+	"slices"
 
 	"github.com/BeyondBug/Concord/internal/findings"
 	"github.com/BeyondBug/Concord/internal/sarif"
@@ -53,7 +55,11 @@ func (s server) ingestSarif(w http.ResponseWriter, r *http.Request) {
 	// No checkout here, so fingerprints use line numbers.
 	ids, recordErr := findings.Record(r.Context(), s.pool, job.ID, repo, commit, "", results)
 	if recordErr == nil {
-		recordErr = findings.Triage(r.Context(), s.pool, ids, job.ID.String(), s.triage)
+		tools := map[string]bool{}
+		for _, result := range results {
+			tools[result.Tool] = true
+		}
+		recordErr = findings.Triage(r.Context(), s.pool, ids, job.ID.String(), s.triage, slices.Collect(maps.Keys(tools))...)
 	}
 	finish := db.FinishJobAttemptParams{ID: job.ID, State: "done"}
 	if recordErr != nil {

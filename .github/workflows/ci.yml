@@ -62,7 +62,20 @@ jobs:
 
   scanners:
     # Step 14: Trivy, Checkov and Semgrep, offline in the sandbox, on the pinned benchmark repos.
+    # Step 18: the Stage 0 HTTP contract suite against the real Go serve and worker.
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,13 +92,19 @@ jobs:
 
       - name: Fetch the benchmark repos
         run: |
-          python -m pip install --quiet pyyaml
+          python -m pip install --quiet -r requirements/dev.txt
           python -m benchmark.fetch
 
       - name: Run the scanners
         env:
           CONCORD_TEST_SCANNERS: "1"
         run: go test -count=1 -v -run TestScanners ./internal/scanners
+
+      - name: Run the Stage 0 contract suite against Go
+        env:
+          CONCORD_TEST_CONTRACT: "1"
+          CONCORD_TEST_POSTGRES_DSN: postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable
+        run: go test -count=1 -v ./internal/contract
 
   test:
     runs-on: ubuntu-latest
