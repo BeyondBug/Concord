@@ -1,0 +1,1 @@
+{"id":"msg_03Concord","type":"message","role":"assistant","model":"claude-opus-5-6","content":[{"type":"text","text":"{\"root_cause\":"}],"stop_reason":"schema_enforcement_failed","stop_sequence":null,"usage":{"input_tokens":412,"output_tokens":5}}
