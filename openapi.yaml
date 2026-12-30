@@ -12,9 +12,9 @@ info:
     operations also carry `x-concord-issue`:
 
     - `x-concord-status`: `current` (served today, as described), `changed`
-      (served today, but this spec describes the fixed behaviour that the Go
-      version implements), or `planned` (not served yet).
+      (served by Python, with changes described for Go), or `planned`.
     - `x-concord-issue`: the roadmap issue (GitHub issue number) that builds or fixes it.
+    - `x-concord-go-issue`: the roadmap issue that enabled the operation in Go.
 
     Paths stay as they are today so the existing dashboard and CLI keep working
     against the Go server. Errors use FastAPI's shape: `{"detail": ...}`.
@@ -51,6 +51,7 @@ paths:
     get:
       tags: [health]
       operationId: dashboard
+      x-concord-go-issue: 59
       summary: Web dashboard (HTML)
       security: []
       x-concord-status: current
@@ -66,6 +67,7 @@ paths:
     get:
       tags: [health]
       operationId: health
+      x-concord-go-issue: 59
       summary: Liveness and auth posture
       security: []
       x-concord-status: current
@@ -80,6 +82,7 @@ paths:
     get:
       tags: [health]
       operationId: version
+      x-concord-go-issue: 59
       summary: Service version
       security: []
       x-concord-status: current
@@ -119,6 +122,7 @@ paths:
     get:
       tags: [findings]
       operationId: listFindings
+      x-concord-go-issue: 59
       summary: Recent findings with summary stats
       x-concord-status: changed
       x-concord-issue: 67
@@ -144,12 +148,14 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/FindingList"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
   /findings/severity:
     get:
       tags: [findings]
       operationId: severityBreakdown
+      x-concord-go-issue: 59
       summary: Finding counts by severity
       x-concord-status: current
       x-concord-role: viewer
@@ -166,11 +172,13 @@ paths:
                     type: object
                     additionalProperties: {type: integer, minimum: 0}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
 
   /findings/incidents:
     get:
       tags: [findings]
       operationId: listIncidents
+      x-concord-go-issue: 59
       summary: Findings grouped by affected artifact
       x-concord-status: current
       x-concord-role: viewer
@@ -192,6 +200,7 @@ paths:
                     items: {$ref: "#/components/schemas/Incident"}
                   total: {type: integer, minimum: 0}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
   /findings/{finding_id}:
@@ -200,6 +209,7 @@ paths:
     get:
       tags: [findings]
       operationId: getFinding
+      x-concord-go-issue: 59
       summary: One finding
       x-concord-status: current
       x-concord-role: viewer
@@ -210,6 +220,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/Finding"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
         "422": {$ref: "#/components/responses/ValidationError"}
     patch:
@@ -242,6 +253,7 @@ paths:
     get:
       tags: [findings]
       operationId: getFindingDetail
+      x-concord-go-issue: 59
       summary: A finding with its agents and audit timeline
       x-concord-status: current
       x-concord-role: viewer
@@ -252,6 +264,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/FindingDetail"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
@@ -565,6 +578,7 @@ paths:
     get:
       tags: [audit]
       operationId: listAudit
+      x-concord-go-issue: 59
       summary: The audit trail, newest first
       x-concord-status: changed
       x-concord-issue: 61
@@ -591,12 +605,14 @@ paths:
                     items: {$ref: "#/components/schemas/AuditEntry"}
                   total: {type: integer, minimum: 0}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
         "422": {$ref: "#/components/responses/ValidationError"}
 
   /audit/verify:
     get:
       tags: [audit]
       operationId: verifyAudit
+      x-concord-go-issue: 61
       summary: Recompute the audit hash chain
       x-concord-status: planned
       x-concord-issue: 61
@@ -614,6 +630,7 @@ paths:
     get:
       tags: [agents]
       operationId: listAgents
+      x-concord-go-issue: 59
       summary: Domain agents and whether each one can run
       x-concord-status: current
       x-concord-role: viewer
@@ -624,6 +641,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/AgentList"}
         "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
 
 components:
   securitySchemes:
@@ -632,14 +650,16 @@ components:
       in: header
       name: X-API-Key
       description: |
-        Machine credential. Today one shared key from CONCORD_API_KEY; from
-        step 9 each key carries a role (viewer, triager or admin).
+        Machine credential. Go keys configured in CONCORD_API_KEYS carry
+        viewer, triager, or admin roles. The legacy CONCORD_API_KEY serves as
+        an admin credential in Go and as the shared key in Python.
     bearer:
       type: http
       scheme: bearer
       description: |
-        The same API key as `Authorization: Bearer <key>`, or (step 9) an OIDC
-        access token for a human, whose role comes from the identity provider.
+        Accepts a machine API key as a bearer credential. The Go server
+        also accepts a signed OIDC access token with the Concord audience
+        and a role claim issued by the configured identity provider.
 
   parameters:
     FindingId:
@@ -971,7 +991,8 @@ components:
         checked: {type: integer, minimum: 0}
         first_bad_entry:
           type: [integer, "null"]
-          description: Position of the first entry whose hash does not match.
+          minimum: 0
+          description: Zero-based position of the first invalid or missing entry.
 
     AgentInfo:
       type: object

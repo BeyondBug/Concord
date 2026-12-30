@@ -6,6 +6,7 @@ Matching: a result is a true positive when its file equals a label's file, its
 line falls inside the label's range (with LINE_SLACK lines either side), and
 its rule maps to the label's class through benchmark/rulemap.yaml. Each label
 can be matched once; further hits on it count as duplicates, not errors.
+Reports of the same class at the same file and line can match only one label.
 
 Every result lands in exactly one bucket:
   tp            matches an unmatched true finding
@@ -229,6 +230,7 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
     scope = expected.get("scope", [])
     candidates: list[tuple[Result, list[dict]]] = []
     candidate_class: list[str] = []
+    candidate_locations: set[tuple[str, int, str]] = set()
 
     def put(bucket: str, r: Result, cls: str | None = None) -> None:
         s.buckets.setdefault(bucket, []).append(r)
@@ -254,6 +256,11 @@ def score(repo: dict, expected: dict, results: list[Result], rulemap: dict) -> S
             continue
         eligible = [f for f in expected["findings"] if _hits(f, r, cls)]
         if eligible:
+            location = (r.file, r.line, cls)
+            if location in candidate_locations:
+                put("duplicate", r)
+                continue
+            candidate_locations.add(location)
             candidates.append((r, eligible))  # tp or duplicate, decided by the matching below
             candidate_class.append(cls)
         elif any(_hits(x, r, cls) for x in expected["rejected"]):

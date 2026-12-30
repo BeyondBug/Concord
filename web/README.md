@@ -1,0 +1,29 @@
+# Go dashboard
+
+The Go server embeds the dashboard in its binary. The dashboard reads findings,
+incidents, audit entries, and agent status from the same origin.
+
+Set `CONCORD_DATABASE_URL` and configure at least one authentication method
+before running `go run ./cmd/concord serve`. Open `http://127.0.0.1:8080` for
+the default listener. The server applies the Go schema migrations at startup.
+Use TLS in front of the listener for deployment beyond loopback.
+
+## Credentials and roles
+
+- `CONCORD_API_KEYS` accepts a JSON array of objects with `id`, `key`, and
+  `role`. Generate a distinct key for each machine. The ID identifies the
+  machine in the authenticated principal.
+- `CONCORD_API_KEY` accepts the existing shared key as the `legacy` admin
+  credential. Machine requests may use `X-API-Key` or `Authorization: Bearer`.
+- `CONCORD_OIDC_ISSUER` and `CONCORD_OIDC_AUDIENCE` enable bearer access tokens
+  from an HTTPS OIDC provider. Use the audience assigned to the Concord API.
+  Configure the provider to issue signed JWT access tokens with an `at+jwt`
+  or `application/at+jwt` header and a `role` string claim for Concord users.
+  The token carries the issuer, audience, subject, client ID, issued time,
+  expiry, and token ID. The dashboard accepts access tokens obtained from the
+  provider and keeps the credential in the current page's memory.
+
+The role order is `viewer`, `triager`, then `admin`. Each role inherits the
+permissions below it. The read routes require at least `viewer`. The dashboard
+page, health, and version remain public. Protected routes respond with
+`401` for missing or invalid credentials and `403` for insufficient roles.

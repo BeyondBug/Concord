@@ -14,7 +14,6 @@
   <a href="https://scorecard.dev/viewer/?uri=github.com/BeyondBug/Concord"><img src="https://api.scorecard.dev/projects/github.com/BeyondBug/Concord/badge" alt="OpenSSF Scorecard"></a>
   <a href="https://codecov.io/gh/BeyondBug/Concord"><img src="https://codecov.io/gh/BeyondBug/Concord/branch/main/graph/badge.svg" alt="Coverage"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/BeyondBug/Concord" alt="License: Apache-2.0"></a>
-  <a href="https://coderabbit.ai"><img src="https://img.shields.io/coderabbit/prs/github/BeyondBug/Concord?label=CodeRabbit%20reviews&labelColor=171717&color=FF570A" alt="CodeRabbit reviews"></a>
 </p>
 
 <p align="center">
