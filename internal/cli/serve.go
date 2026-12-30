@@ -13,6 +13,7 @@ import (
 
 	"github.com/BeyondBug/Concord/internal/auth"
 	"github.com/BeyondBug/Concord/internal/httpapi"
+	"github.com/BeyondBug/Concord/internal/queue"
 	"github.com/BeyondBug/Concord/internal/store"
 	"github.com/BeyondBug/Concord/internal/store/db"
 	"github.com/jackc/pgx/v5/stdlib"
@@ -77,6 +78,9 @@ func runServer(ctx context.Context, address, dsn string, authentication *auth.Au
 	}
 	if _, err := migrator.Up(startup); err != nil {
 		return fmt.Errorf("apply migrations: %w", err)
+	}
+	if err := queue.Migrate(startup, pool); err != nil {
+		return err
 	}
 	cancel()
 
