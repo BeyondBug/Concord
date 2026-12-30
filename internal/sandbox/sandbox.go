@@ -32,11 +32,12 @@ const maxOutput = 64 << 20
 type Spec struct {
 	Image string // pin by digest in production
 	Args  []string
-	// Source is mounted read-only at /src. Output, if set, is mounted writable at /out.
-	Source, Output string
-	Timeout        time.Duration
-	CPUs           float64 // 0 means 1
-	MemoryMB       int     // 0 means 1024
+	// Source is mounted read-only at /src. Output, if set, is mounted writable
+	// at /out. Rules, if set, is mounted read-only at /rules.
+	Source, Output, Rules string
+	Timeout               time.Duration
+	CPUs                  float64 // 0 means 1
+	MemoryMB              int     // 0 means 1024
 }
 
 // Result is a finished run. A non-zero ExitCode is not an error: several
@@ -68,6 +69,9 @@ func Run(ctx context.Context, spec Spec) (Result, error) {
 		"--mount", "type=bind,source=" + spec.Source + ",target=/src,readonly"}
 	if spec.Output != "" {
 		args = append(args, "--mount", "type=bind,source="+spec.Output+",target=/out")
+	}
+	if spec.Rules != "" {
+		args = append(args, "--mount", "type=bind,source="+spec.Rules+",target=/rules,readonly")
 	}
 	args = append(append(args, "--workdir", "/src", spec.Image), spec.Args...)
 	defer remove(name)

@@ -17,6 +17,7 @@ import (
 	"github.com/BeyondBug/Concord/internal/httpapi"
 	"github.com/BeyondBug/Concord/internal/queue"
 	"github.com/BeyondBug/Concord/internal/scan"
+	"github.com/BeyondBug/Concord/internal/scanners"
 	"github.com/BeyondBug/Concord/internal/store"
 	"github.com/BeyondBug/Concord/internal/store/db"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -164,10 +165,17 @@ func worker(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	defer pool.Close()
-	// shortcut: the checkout is only verified, not analysed, until the scanners land in step 14 (#65).
-	analyze := func(_ context.Context, dir string, args queue.ScanArgs) error {
-		log.Printf("checked out %s at %s", args.Repository, args.CommitSHA)
-		return nil
+	rules, err := scanners.PrepareRules(ctx, os.Getenv("CONCORD_SEMGREP_RULES"))
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	defer os.RemoveAll(rules)
+	// shortcut: results are only logged until findings are stored in step 16 (#67).
+	analyze := func(ctx context.Context, dir string, args queue.ScanArgs) error {
+		results, err := scanners.RunAll(ctx, scanners.Default, dir, rules)
+		log.Printf("scanned %s at %s: %d results", args.Repository, args.CommitSHA, len(results))
+		return err
 	}
 	client, err := queue.NewClient(pool, scan.Scanner(analyze), queue.Options{Workers: 2})
 	if err == nil {
